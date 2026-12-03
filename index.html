@@ -1,0 +1,4363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="大学物理光电效应虚拟仿真实验 H5 平台：微观光电子动画、伏安特性曲线、密立根法测普朗克常量、情境感知 AI 助教与多维实验评估。" />
+  <title>光电效应虚拟仿真实验 · 大学物理交互平台</title>
+  <style>
+    /* =========================================================
+       1. Design Tokens — Clean Academic Instrument + Optical Lab
+       ========================================================= */
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3f9;
+      --surface-hover: #e5edf7;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #5b6b82;
+      --primary: #1e3a5f;
+      --primary-strong: #152b47;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --border: #d5dfec;
+      --border-strong: #b6c6dc;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================
+       2. Header & App Shell
+       ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(30, 58, 95, 0.25);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background var(--transition), border-color var(--transition), color var(--transition), transform 100ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-strong);
+      border-color: var(--primary-strong);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .btn-danger-soft:hover {
+      background: #fecaca;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    /* =========================================================
+       3. Main Responsive Grid
+       ========================================================= */
+    .app-main {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px 18px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(390px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .workspace-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-width: 0;
+      position: sticky;
+      top: 68px;
+      max-height: calc(100vh - 84px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+    }
+
+    /* =========================================================
+       4. Optical Chamber (Phototube Canvas + HUD)
+       ========================================================= */
+    .chamber-card {
+      background: var(--surface);
+    }
+
+    .chamber-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .toggle-chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .chamber-viewport {
+      position: relative;
+      background: radial-gradient(circle at 28% 45%, #12213d 0%, #09101f 62%, #050912 100%);
+      width: 100%;
+      height: 315px;
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .state-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      pointer-events: none;
+    }
+
+    .state-badge.emit {
+      background: rgba(21, 128, 61, 0.85);
+      color: #ecfdf5;
+    }
+
+    .state-badge.stop {
+      background: rgba(180, 83, 9, 0.88);
+      color: #fffbeb;
+    }
+
+    .state-badge.cutoff {
+      background: rgba(185, 28, 28, 0.86);
+      color: #fef2f2;
+    }
+
+    .state-badge.off {
+      background: rgba(51, 65, 85, 0.88);
+      color: #f1f5f9;
+    }
+
+    .hud-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      background: #f8fafd;
+    }
+
+    .hud-cell {
+      padding: 10px 12px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .hud-cell:last-child {
+      border-right: none;
+    }
+
+    .hud-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hud-value.current-active {
+      color: var(--accent);
+    }
+
+    .hud-value.current-zero {
+      color: var(--ink-muted);
+    }
+
+    .hud-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* =========================================================
+       5. Scientific Plots Card
+       ========================================================= */
+    .plot-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .plot-tab {
+      min-height: 30px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .plot-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .plot-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background: #fcfdff;
+    }
+
+    .plot-canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .plot-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #f9fbfe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .curve-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* =========================================================
+       6. Right Workspace Panel & Tabs
+       ========================================================= */
+    .workspace-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-height: calc(100vh - 84px);
+    }
+
+    .desk-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: #f8fafd;
+      flex-shrink: 0;
+    }
+
+    .desk-tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: color var(--transition), background var(--transition);
+    }
+
+    .desk-tab:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .desk-tab.active {
+      color: var(--primary);
+      background: var(--surface);
+    }
+
+    .desk-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 2px 2px 0 0;
+      background: var(--accent);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .panel-scroll {
+      overflow-y: auto;
+      padding: 16px;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* =========================================================
+       7. Control Desk Styles
+       ========================================================= */
+    .control-group {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #ebf0f6;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .control-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .control-readout {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .metal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metal-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      transition: all var(--transition);
+      min-height: 56px;
+    }
+
+    .metal-btn:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .metal-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .metal-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .metal-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Range slider + spectrum track */
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    input[type="range"].spectrum-range {
+      background: linear-gradient(
+        90deg,
+        #4c1d95 0%,
+        #7c3aed 26%,
+        #4f46e5 34%,
+        #2563eb 45%,
+        #06b6d4 54%,
+        #22c55e 64%,
+        #eab308 73%,
+        #f97316 82%,
+        #dc2626 94%,
+        #7f1d1d 100%
+      );
+      border-color: rgba(15, 23, 42, 0.2);
+    }
+
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      transition: transform 120ms ease;
+    }
+
+    input[type="range"].styled-range::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+    }
+
+    input[type="range"].styled-range::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .preset-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .voltage-steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .voltage-steps .btn {
+      min-height: 36px;
+      padding: 0 4px;
+      font-size: 12px;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .action-bar .btn {
+      min-height: 42px;
+    }
+
+    .info-callout {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #f0f6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12.5px;
+      color: #1e3a5f;
+      line-height: 1.55;
+    }
+
+    /* =========================================================
+       8. Data Table & Linear Fit Panel
+       ========================================================= */
+    .fit-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .metric-box-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .metric-box-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .metric-box-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .data-table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: #f8fafd;
+      color: var(--ink-secondary);
+      font-weight: 700;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #eef2f7;
+      white-space: nowrap;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-state {
+      padding: 22px 14px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .formula-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    /* =========================================================
+       9. AI Tutor Chat Panel
+       ========================================================= */
+    .ai-pane-inner {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 440px;
+      gap: 10px;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: #f1f6fd;
+      border: 1px solid #cbdcf3;
+      font-size: 12px;
+      color: var(--primary);
+      flex-wrap: wrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .mode-pill.cloud {
+      background: var(--teal-soft);
+      border-color: #99f6e4;
+      color: var(--teal);
+    }
+
+    .chat-log {
+      flex: 1 1 auto;
+      min-height: 240px;
+      max-height: 390px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .msg {
+      max-width: 92%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: #f4f7fc;
+      border: 1px solid #dbe4f0;
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .msg.user .msg-meta {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .msg p {
+      margin: 0 0 6px;
+    }
+
+    .msg p:last-child {
+      margin-bottom: 0;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      padding: 5px 10px;
+      min-height: 30px;
+      border-radius: 999px;
+      border: 1px solid #c7d7ee;
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .quick-chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1 1 auto;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 13.5px;
+    }
+
+    /* =========================================================
+       10. Assessment & Report Panel
+       ========================================================= */
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #1e3a5f 0%, #244b7a 100%);
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .score-big {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .score-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.84);
+      margin-top: 4px;
+    }
+
+    .score-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .section-heading {
+      margin: 14px 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+    }
+
+    .task-item.done {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .task-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: transparent;
+    }
+
+    .task-item.done .task-icon {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .task-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .task-desc {
+      color: var(--ink-muted);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+
+    .quiz-card {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+
+    .quiz-q {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fafcff;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .quiz-opt:hover {
+      border-color: #93c5fd;
+      background: #f0f6ff;
+    }
+
+    .quiz-opt input {
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .quiz-opt.correct {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #7f1d1d;
+    }
+
+    .quiz-explain {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafd;
+      border-left: 3px solid var(--accent);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .report-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #f9fbfe;
+    }
+
+    .radar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    #radarCanvas {
+      width: 170px;
+      height: 170px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .dim-bars {
+      flex: 1 1 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dim-row {
+      font-size: 12px;
+    }
+
+    .dim-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .dim-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .dim-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e3a5f, #2563eb);
+      transition: width 300ms ease;
+    }
+
+    .report-comment {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    /* =========================================================
+       11. Modal & Toast
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 13px;
+    }
+
+    .field-help {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .toast-host {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 420px);
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      text-align: center;
+      animation: toastIn 200ms ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       12. Mobile Bottom Navigation & Responsive Breakpoints
+       ========================================================= */
+    .mobile-nav {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      .app-header {
+        padding: 8px 12px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .progress-pill span.hide-sm {
+        display: none;
+      }
+
+      .app-main {
+        grid-template-columns: 1fr;
+        padding: 10px 10px calc(76px + env(safe-area-inset-bottom));
+        gap: 12px;
+      }
+
+      .workspace-col {
+        position: static;
+        max-height: none;
+      }
+
+      .workspace-card {
+        max-height: none;
+      }
+
+      .desk-tabs {
+        display: none;
+      }
+
+      .chamber-viewport {
+        height: 215px;
+      }
+
+      .hud-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hud-cell {
+        padding: 7px 10px;
+      }
+
+      .hud-value {
+        font-size: 14.5px;
+      }
+
+      .hud-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .hud-cell:nth-child(1),
+      .hud-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-scroll {
+        overflow-y: visible;
+        padding: 14px 12px;
+      }
+
+      .chat-log {
+        max-height: 52vh;
+        min-height: 280px;
+      }
+
+      /* Mobile-first focus: show full phototube on Control tab; keep compact HUD bar on other tabs for generous workspace */
+      body[data-mobile-view="curves"] .chamber-card .card-head,
+      body[data-mobile-view="curves"] .chamber-card .chamber-viewport,
+      body[data-mobile-view="data"] .chamber-card .card-head,
+      body[data-mobile-view="data"] .chamber-card .chamber-viewport,
+      body[data-mobile-view="ai"] .chamber-card .card-head,
+      body[data-mobile-view="ai"] .chamber-card .chamber-viewport,
+      body[data-mobile-view="assess"] .chamber-card .card-head,
+      body[data-mobile-view="assess"] .chamber-card .chamber-viewport {
+        display: none;
+      }
+
+      body[data-mobile-view="control"] #plotsCard,
+      body[data-mobile-view="data"] #plotsCard,
+      body[data-mobile-view="ai"] #plotsCard,
+      body[data-mobile-view="assess"] #plotsCard {
+        display: none;
+      }
+
+      body[data-mobile-view="curves"] .workspace-col {
+        display: none;
+      }
+
+      .header-actions .hide-sm {
+        display: none;
+      }
+
+      .header-actions .btn-sm {
+        padding: 0 8px;
+      }
+
+      .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+      }
+
+      .m-nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 50px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--ink-muted);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 2px;
+      }
+
+      .m-nav-btn.active {
+        color: var(--accent);
+        background: #eff6ff;
+      }
+
+      .toast-host {
+        bottom: calc(74px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .metal-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .action-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .fit-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-mobile-view="control">
+  <!-- ================= Header ================= -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">光电效应虚拟仿真实验</h1>
+        <p class="brand-sub">大学物理 · 爱因斯坦光电方程与普朗克常量测定</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="progress-pill" id="headerProgress" title="探究任务与综合评分">
+        <span class="progress-dot" aria-hidden="true"></span>
+        <span class="hide-sm">探究进度</span>
+        <span class="mono" id="headerTaskCount">0/4</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnApiModal" aria-label="配置大模型 API">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span class="hide-sm">AI设置</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="btnResetLab" aria-label="重置实验参数">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span class="hide-sm">重置</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= Main App Grid ================= -->
+  <main class="app-main">
+    <!-- Left Column: Optical Chamber + Dual Plots -->
+    <section class="stage-col" aria-label="仿真视窗与实验曲线">
+      <!-- 1. Vacuum Phototube Chamber -->
+      <article class="card chamber-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="6"></rect>
+              <line x1="7" y1="9" x2="7" y2="15"></line>
+              <line x1="17" y1="9" x2="17" y2="15"></line>
+            </svg>
+            真空光电管微观仿真视窗
+          </h2>
+          <div class="chamber-toolbar">
+            <button type="button" class="toggle-chip" id="toggleField" aria-pressed="true">电场线</button>
+            <button type="button" class="toggle-chip" id="toggleNoise" aria-pressed="false">仪器噪声</button>
+            <button type="button" class="toggle-chip" id="togglePause" aria-pressed="false">暂停动画</button>
+          </div>
+        </div>
+
+        <div class="chamber-viewport">
+          <canvas id="simCanvas" aria-label="光电管微观粒子动画"></canvas>
+          <div class="state-badge emit" id="stateBadge">光电子发射态</div>
+        </div>
+
+        <div class="hud-strip">
+          <div class="hud-cell">
+            <div class="hud-label">微安表光电流 I</div>
+            <div class="hud-value mono current-active" id="hudCurrent">24.82 μA</div>
+            <div class="hud-sub mono" id="hudSat">饱和值 I_s = 32.0 μA</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">极间电压 U_AK</div>
+            <div class="hud-value mono" id="hudVoltage">+1.00 V</div>
+            <div class="hud-sub mono" id="hudStopHint">理论 U_a = 0.81 V</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">入射光子能量 hν</div>
+            <div class="hud-value mono" id="hudPhotonE">3.06 eV</div>
+            <div class="hud-sub mono" id="hudFreq">ν = 7.41×10¹⁴ Hz</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">最大初动能 E_k,max</div>
+            <div class="hud-value mono" id="hudEkMax">0.81 eV</div>
+            <div class="hud-sub mono" id="hudWorkFn">逸出功 W_0 = 2.25 eV</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Dual Scientific Plot Card -->
+      <article class="card" id="plotsCard">
+        <div class="card-head">
+          <div class="plot-tabs" role="tablist" aria-label="实验曲线切换">
+            <button type="button" class="plot-tab active" role="tab" aria-selected="true" data-plot="iu">伏安特性曲线 I-U</button>
+            <button type="button" class="plot-tab" role="tab" aria-selected="false" data-plot="uanu">密立根线性拟合 U_a-ν</button>
+          </div>
+          <div class="chamber-toolbar" id="plotActionsIU">
+            <button type="button" class="btn btn-sm" id="btnLockCurve">锁定当前曲线</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnClearCurves">清除对比</button>
+          </div>
+          <div class="chamber-toolbar" id="plotActionsFit" style="display:none;">
+            <button type="button" class="toggle-chip" id="toggleTheoLine" aria-pressed="true">理论参考线</button>
+          </div>
+        </div>
+
+        <div class="plot-canvas-wrap">
+          <canvas id="plotCanvas" aria-label="实时物理特性曲线图"></canvas>
+        </div>
+
+        <div class="plot-footer">
+          <div class="curve-legend" id="plotLegend"></div>
+          <div class="mono" id="plotReadout">当前点: U = +1.00 V, I = 24.82 μA</div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Right Column: Interactive Workspace -->
+    <aside class="workspace-col" aria-label="实验控制与辅助面板">
+      <div class="card workspace-card">
+        <!-- Desktop Tabs -->
+        <nav class="desk-tabs" role="tablist" aria-label="功能面板切换">
+          <button type="button" class="desk-tab active" role="tab" aria-selected="true" data-tab="control">实验控台</button>
+          <button type="button" class="desk-tab" role="tab" aria-selected="false" data-tab="data">
+            数据拟合 <span class="tab-badge mono" id="dataCountBadge">0</span>
+          </button>
+          <button type="button" class="desk-tab" role="tab" aria-selected="false" data-tab="ai">AI 助教</button>
+          <button type="button" class="desk-tab" role="tab" aria-selected="false" data-tab="assess">
+            实验评估 <span class="tab-badge mono" id="scoreBadge">0</span>
+          </button>
+        </nav>
+
+        <div class="panel-scroll">
+          <!-- ========== Tab 1: Control Desk ========== -->
+          <div class="tab-pane active" id="pane-control" role="tabpanel">
+            <div class="control-group">
+              <div class="control-header">
+                <span class="control-label">1. 阴极金属靶材 (K)</span>
+                <span class="control-readout mono" id="ctrlMetalInfo">钾 K · λ₀ = 551.0 nm</span>
+              </div>
+              <div class="metal-grid" id="metalGrid"></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="sliderLambda">2. 单色入射光波长 λ</label>
+                <span class="control-readout mono" id="ctrlLambdaVal">404.7 nm (蓝紫光)</span>
+              </div>
+              <div class="range-wrap">
+                <input type="range" id="sliderLambda" class="styled-range spectrum-range" min="200" max="750" step="0.1" value="404.7" />
+                <div class="preset-row" id="mercuryPresets" aria-label="汞灯特征谱线快捷选择"></div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="sliderIntensity">3. 入射光强 P（光子通量）</label>
+                <span class="control-readout mono" id="ctrlIntensityVal">70%</span>
+              </div>
+              <div class="range-wrap">
+                <input type="range" id="sliderIntensity" class="styled-range" min="0" max="100" step="1" value="70" />
+                <div class="preset-row">
+                  <button type="button" class="preset-btn" data-intensity="0">遮光 0%</button>
+                  <button type="button" class="preset-btn" data-intensity="30">弱光 30%</button>
+                  <button type="button" class="preset-btn" data-intensity="60">中光 60%</button>
+                  <button type="button" class="preset-btn" data-intensity="100">强光 100%</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="sliderVoltage">4. 极间电压 U（反向遏止 / 正向加速）</label>
+                <span class="control-readout mono" id="ctrlVoltageVal">+1.00 V</span>
+              </div>
+              <div class="range-wrap">
+                <input type="range" id="sliderVoltage" class="styled-range" min="-4.00" max="6.00" step="0.01" value="1.00" />
+                <div class="voltage-steps" aria-label="电压微调按钮">
+                  <button type="button" class="btn mono" data-vstep="-0.10">−0.10V</button>
+                  <button type="button" class="btn mono" data-vstep="-0.01">−0.01V</button>
+                  <button type="button" class="btn mono" data-vset="0">0.00V</button>
+                  <button type="button" class="btn mono" data-vstep="0.01">+0.01V</button>
+                  <button type="button" class="btn mono" data-vstep="0.10">+0.10V</button>
+                </div>
+              </div>
+
+              <div class="action-bar">
+                <button type="button" class="btn btn-primary" id="btnRecordUa">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"></path>
+                  </svg>
+                  记录当前遏止电压
+                </button>
+                <button type="button" class="btn" id="btnLockCurveDesk">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 17l6-6 4 4 8-8"></path>
+                  </svg>
+                  锁定 I-U 对比曲线
+                </button>
+              </div>
+
+              <div class="info-callout" id="deskLiveTip">
+                测量技巧：选定某条汞灯谱线后，逐步向负方向微调电压，直到微安表读数刚好归零（≤ 0.05 μA），点击“记录当前遏止电压”即可入表拟合普朗克常量。
+              </div>
+            </div>
+          </div>
+
+          <!-- ========== Tab 2: Data & Linear Fit ========== -->
+          <div class="tab-pane" id="pane-data" role="tabpanel">
+            <div class="fit-summary-grid">
+              <div class="metric-box">
+                <div class="metric-box-label">实验测得普朗克常量 h</div>
+                <div class="metric-box-val mono" id="fitHVal">待采集 ≥ 3 组</div>
+                <div class="metric-box-sub mono">公认值 6.626×10⁻³⁴ J·s</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">相对误差 δ 与拟合度 R²</div>
+                <div class="metric-box-val mono" id="fitErrVal">--</div>
+                <div class="metric-box-sub mono" id="fitR2Val">R² = --</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">拟合斜率 k = h/e</div>
+                <div class="metric-box-val mono" id="fitSlopeVal">--</div>
+                <div class="metric-box-sub mono">理论值 4.136×10⁻¹⁵ V·s</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-box-label">截距反推逸出功 W₀</div>
+                <div class="metric-box-val mono" id="fitW0Val">--</div>
+                <div class="metric-box-sub mono" id="fitMetalTheory">当前靶材理论值 2.25 eV</div>
+              </div>
+            </div>
+
+            <div class="section-heading">
+              <span>已测遏止电压记录（按当前靶材拟合）</span>
+              <button type="button" class="btn btn-sm btn-danger-soft" id="btnClearData">清空记录</button>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>靶材</th>
+                    <th>λ (nm)</th>
+                    <th>ν (10¹⁴Hz)</th>
+                    <th>实测 U_a (V)</th>
+                    <th>偏差</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="dataTableBody"></tbody>
+              </table>
+              <div class="empty-state" id="dataEmptyHint">
+                尚未录入数据。请在“实验控台”选定 3 组以上不同波长的入射光，调至零电流点后记录遏止电压。
+              </div>
+            </div>
+
+            <div class="formula-box">
+              <strong>最小二乘拟合原理：</strong><br />
+              由爱因斯坦光电效应方程 <span class="mono">e·U_a = h·ν − W₀</span> 得线性模型 <span class="mono">U_a = k·ν + b</span>。<br />
+              对同一靶材测得的多组 <span class="mono">(νᵢ, U_aᵢ)</span> 求回归斜率 <span class="mono">k = h / e</span> 与纵截距 <span class="mono">b = −W₀ / e</span>，由此算得 <span class="mono">h = e·k</span> 与 <span class="mono">W₀ = −e·b</span>。
+            </div>
+          </div>
+
+          <!-- ========== Tab 3: AI Tutor ========== -->
+          <div class="tab-pane" id="pane-ai" role="tabpanel">
+            <div class="ai-pane-inner">
+              <div class="telemetry-bar">
+                <span class="mono" id="aiTelemetryText">已感知: 钾K | 404.7nm | U=+1.00V | I=24.82μA</span>
+                <button type="button" class="mode-pill" id="aiModeBadge" title="点击配置自定义云端大模型 API">
+                  本地情境引擎
+                </button>
+              </div>
+
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+              <div class="quick-prompts" id="quickPrompts" aria-label="快捷提问建议"></div>
+
+              <form class="chat-input-row" id="chatForm">
+                <label class="sr-only" for="chatInput">向 AI 实验助教提问</label>
+                <input type="text" class="chat-input" id="chatInput" placeholder="输入物理问题，如：为什么现在没有光电流？" autocomplete="off" />
+                <button type="submit" class="btn btn-primary" id="btnChatSend">发送</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- ========== Tab 4: Assessment & Report ========== -->
+          <div class="tab-pane" id="pane-assess" role="tabpanel">
+            <div class="score-banner">
+              <div>
+                <div class="score-big mono" id="assessTotalScore">0</div>
+                <div class="score-sub" id="assessGradeLabel">总分 100 分 · 请完成实验与测验</div>
+              </div>
+              <div class="score-breakdown mono">
+                <span id="scorePartTask">探究操作: 0 / 40</span>
+                <span id="scorePartFit">拟合精度: 0 / 20</span>
+                <span id="scorePartQuiz">概念诊断: 0 / 40</span>
+              </div>
+            </div>
+
+            <div class="section-heading">
+              <span>一、探究操作任务（自动监测 · 40 分）</span>
+              <span class="mono" id="taskDoneFraction">0/4</span>
+            </div>
+            <div class="task-list" id="taskList"></div>
+
+            <div class="section-heading">
+              <span>二、概念理解动态诊断（40 分）</span>
+              <button type="button" class="btn btn-sm" id="btnRefreshQuiz">换一套题</button>
+            </div>
+            <div id="quizContainer"></div>
+            <button type="button" class="btn btn-accent" id="btnSubmitQuiz" style="width:100%; min-height:42px;">
+              提交概念诊断并评分
+            </button>
+
+            <div class="report-card" id="reportCard">
+              <div class="section-heading" style="margin-top:0;">
+                <span>三、实验能力诊断报告</span>
+                <span class="mono" id="reportTimestamp">实时更新</span>
+              </div>
+              <div class="radar-wrap">
+                <canvas id="radarCanvas" width="340" height="340" aria-label="实验能力四维雷达图"></canvas>
+                <div class="dim-bars" id="dimBars"></div>
+              </div>
+              <div class="report-comment" id="reportComment"></div>
+              <div class="action-bar" style="margin-top:0;">
+                <button type="button" class="btn" id="btnCopyReport">复制文本报告</button>
+                <button type="button" class="btn btn-primary" id="btnExportReport">导出报告 PNG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= Mobile Bottom Navigation ================= -->
+  <nav class="mobile-nav" aria-label="移动端主导航">
+    <button type="button" class="m-nav-btn active" data-mview="control">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+      <span>控台</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-mview="curves">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 3v18h18"></path><path d="M7 16c2-6 5-9 12-10"></path>
+      </svg>
+      <span>曲线</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-mview="data">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path>
+      </svg>
+      <span>拟合</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-mview="ai">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>AI助教</span>
+    </button>
+    <button type="button" class="m-nav-btn" data-mview="assess">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+      </svg>
+      <span>评估</span>
+    </button>
+  </nav>
+
+  <!-- ================= Custom LLM API Modal ================= -->
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 class="card-title" id="apiModalTitle">AI 助教引擎配置</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="btnCloseApiModal" aria-label="关闭弹窗">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-help">
+          本系统内置<strong>离线情境感知物理引擎</strong>，免配置即可离线对话与诊断实验误差。如需体验云端大模型自由问答，可在此填写任意兼容 OpenAI Chat Completions 格式的接口（配置仅保存在当前浏览器本地，调用失败时自动回退本地引擎）。
+        </div>
+        <div>
+          <label class="field-label" for="apiPreset">常用接口预设</label>
+          <select id="apiPreset" class="field-select">
+            <option value="offline">纯本地情境引擎（默认 · 免 Key）</option>
+            <option value="deepseek">DeepSeek (deepseek-chat)</option>
+            <option value="zhipu">智谱清言 (glm-4-flash)</option>
+            <option value="siliconflow">硅基流动 (Qwen/Qwen2.5-7B-Instruct)</option>
+            <option value="custom">自定义 OpenAI 兼容接口</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="apiEndpoint">接口地址 (Endpoint URL)</label>
+          <input type="url" id="apiEndpoint" class="field-input mono" placeholder="https://api.deepseek.com/v1/chat/completions" />
+        </div>
+        <div>
+          <label class="field-label" for="apiModel">模型名称 (Model)</label>
+          <input type="text" id="apiModel" class="field-input mono" placeholder="deepseek-chat" />
+        </div>
+        <div>
+          <label class="field-label" for="apiKey">API Key（仅存本机浏览器 localStorage）</label>
+          <input type="password" id="apiKey" class="field-input mono" placeholder="sk-..." autocomplete="off" />
+        </div>
+        <div class="action-bar" style="margin-top:4px;">
+          <button type="button" class="btn" id="btnClearApi">恢复本地引擎</button>
+          <button type="button" class="btn btn-primary" id="btnSaveApi">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         1. Physical Constants & Target Materials
+         ========================================================= */
+      const PHYS = {
+        h: 6.62607015e-34,      // J·s (CODATA 2018)
+        e: 1.602176634e-19,     // C
+        c: 2.99792458e8,        // m/s
+        hc_eV_nm: 1239.841984   // h*c/e in eV·nm
+      };
+
+      const METALS = [
+        { id: "K",  name: "钾", symbol: "K",  W0: 2.25, color: "#cbd5e1", accent: "#94a3b8" },
+        { id: "Na", name: "钠", symbol: "Na", W0: 2.28, color: "#d8dee9", accent: "#a3b3c6" },
+        { id: "Ca", name: "钙", symbol: "Ca", W0: 2.87, color: "#c7d0dc", accent: "#8c9ab0" },
+        { id: "Zn", name: "锌", symbol: "Zn", W0: 4.31, color: "#9eb1c8", accent: "#6f859e" },
+        { id: "Cu", name: "铜", symbol: "Cu", W0: 4.70, color: "#d99058", accent: "#b36731" },
+        { id: "Pt", name: "铂", symbol: "Pt", W0: 5.65, color: "#dce3ec", accent: "#9aa8ba" }
+      ];
+
+      const MERCURY_LINES = [
+        { nm: 253.7, label: "253.7 紫外" },
+        { nm: 365.0, label: "365.0 紫" },
+        { nm: 404.7, label: "404.7 蓝紫" },
+        { nm: 435.8, label: "435.8 蓝" },
+        { nm: 546.1, label: "546.1 绿" },
+        { nm: 577.0, label: "577.0 黄" }
+      ];
+
+      const CURVE_COLORS = ["#0f766e", "#d97706", "#7c3aed", "#db2777", "#059669"];
+      const FONT_SANS = "'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif";
+      const FONT_MONO = "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace";
+
+      /* =========================================================
+         2. Application State
+         ========================================================= */
+      const state = {
+        metalId: "K",
+        lambda: 404.7,        // nm
+        intensity: 70,        // 0 - 100 %
+        voltage: 1.00,        // -4.00 to +6.00 V
+        showField: true,
+        useNoise: false,
+        paused: false,
+        showTheoLine: true,
+        activePlot: "iu",     // 'iu' | 'uanu'
+        activeTab: "control", // 'control' | 'data' | 'ai' | 'assess'
+        lockedCurves: [],     // { metalId, lambda, intensity, color, label }
+        records: [],          // { id, metalId, lambda, nu, uaMeas, uaTheo }
+        tasks: {
+          cutoffVerified: false,
+          intensityCompared: false,
+          threePointsRecorded: false,
+          fitCompleted: false
+        },
+        quiz: [],
+        quizSubmitted: false,
+        quizAnswers: {},
+        chatHistory: [],
+        apiConfig: loadApiConfig(),
+        noiseVal: 0,
+        lastNoiseTick: 0
+      };
+
+      function loadApiConfig() {
+        try {
+          const raw = localStorage.getItem("pe_lab_api_cfg_v1");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              preset: parsed.preset || "offline",
+              endpoint: parsed.endpoint || "",
+              model: parsed.model || "",
+              key: parsed.key || ""
+            };
+          }
+        } catch (_) {}
+        return { preset: "offline", endpoint: "", model: "", key: "" };
+      }
+
+      function saveApiConfig(cfg) {
+        state.apiConfig = cfg;
+        try {
+          localStorage.setItem("pe_lab_api_cfg_v1", JSON.stringify(cfg));
+        } catch (_) {}
+        updateAiModeBadge();
+      }
+
+      /* =========================================================
+         3. Core Physics Engine
+         ========================================================= */
+      function getMetal(id = state.metalId) {
+        return METALS.find(m => m.id === id) || METALS[0];
+      }
+
+      function computePhysics(metalId = state.metalId, lambda = state.lambda, intensity = state.intensity, voltage = state.voltage) {
+        const metal = getMetal(metalId);
+        const nu = PHYS.c / (lambda * 1e-9);               // Hz
+        const nu14 = nu / 1e14;                            // 10^14 Hz
+        const photonE = PHYS.hc_eV_nm / lambda;            // eV
+        const lambda0 = PHYS.hc_eV_nm / metal.W0;          // nm
+        const nu0_14 = (PHYS.c / (lambda0 * 1e-9)) / 1e14; // 10^14 Hz
+        const ekMax = Math.max(0, photonE - metal.W0);     // eV
+        const ua = ekMax;                                  // V (since e*Ua = Ek_max)
+        const aboveThreshold = photonE > metal.W0 + 1e-5;
+
+        // Saturation current scales linearly with intensity P at fixed lambda
+        let iSat = 0;
+        if (aboveThreshold && intensity > 0) {
+          const yieldFactor = Math.min(1, 0.45 + 0.55 * Math.min(1, ekMax / 1.25));
+          iSat = 52.0 * (intensity / 100) * yieldFactor;
+        }
+
+        let currentIdeal = 0;
+        if (aboveThreshold && intensity > 0 && voltage > -ua) {
+          const u = voltage + ua; // positive excess voltage above stopping
+          const uScale = Math.max(0.85, 0.70 * ua + 0.55);
+          const frac = 1 - Math.exp(-2.65 * Math.pow(u / uScale, 1.22));
+          currentIdeal = iSat * Math.max(0, Math.min(1, frac));
+        }
+
+        let regime = "emit";
+        if (intensity <= 0) {
+          regime = "off";
+        } else if (!aboveThreshold) {
+          regime = "cutoff";
+        } else if (voltage <= -ua) {
+          regime = "stop";
+        } else {
+          regime = "emit";
+        }
+
+        return {
+          metal,
+          lambda,
+          nu,
+          nu14,
+          photonE,
+          lambda0,
+          nu0_14,
+          ekMax,
+          ua,
+          aboveThreshold,
+          iSat,
+          currentIdeal,
+          regime
+        };
+      }
+
+      function getDisplayCurrent(phys) {
+        if (!state.useNoise) return phys.currentIdeal;
+        if (phys.currentIdeal <= 0) {
+          // Tiny dark-current jitter around 0.00 - 0.02 uA when noise enabled
+          return Math.max(0, state.noiseVal * 0.015);
+        }
+        return Math.max(0, phys.currentIdeal + state.noiseVal * (0.04 + 0.006 * phys.currentIdeal));
+      }
+
+      function wavelengthToRGB(nm) {
+        let r = 0, g = 0, b = 0;
+        if (nm < 380) {
+          // Deep ultraviolet represented by luminous violet
+          const t = Math.max(0, (nm - 200) / 180);
+          r = 0.52 + 0.14 * t;
+          g = 0.24 + 0.06 * t;
+          b = 0.92 + 0.08 * t;
+        } else if (nm < 440) {
+          r = -(nm - 440) / (440 - 380);
+          g = 0;
+          b = 1;
+        } else if (nm < 490) {
+          r = 0;
+          g = (nm - 440) / (490 - 440);
+          b = 1;
+        } else if (nm < 510) {
+          r = 0;
+          g = 1;
+          b = -(nm - 510) / (510 - 490);
+        } else if (nm < 580) {
+          r = (nm - 510) / (580 - 510);
+          g = 1;
+          b = 0;
+        } else if (nm < 645) {
+          r = 1;
+          g = -(nm - 645) / (645 - 580);
+          b = 0;
+        } else {
+          r = 1;
+          g = 0;
+          b = 0;
+        }
+
+        let factor = 1;
+        if (nm >= 380 && nm < 420) factor = 0.55 + 0.45 * (nm - 380) / 40;
+        else if (nm > 700) factor = 0.45 + 0.55 * (750 - nm) / 50;
+
+        const gamma = 0.85;
+        const R = Math.round(255 * Math.pow(Math.max(0, r * factor), gamma));
+        const G = Math.round(255 * Math.pow(Math.max(0, g * factor), gamma));
+        const B = Math.round(255 * Math.pow(Math.max(0, b * factor), gamma));
+        return { r: R, g: G, b: B, css: `rgb(${R},${G},${B})` };
+      }
+
+      function wavelengthBandName(nm) {
+        if (nm < 380) return "紫外光 UV";
+        if (nm < 435) return "紫 / 蓝紫光";
+        if (nm < 490) return "蓝光";
+        if (nm < 515) return "青光";
+        if (nm < 565) return "绿光";
+        if (nm < 595) return "黄光";
+        if (nm < 625) return "橙光";
+        return "红光";
+      }
+
+      /* =========================================================
+         4. OLS Linear Regression for Millikan U_a - ν Fit
+         ========================================================= */
+      function computeLinearFit(metalId = state.metalId) {
+        const pts = state.records.filter(r => r.metalId === metalId);
+        // Require at least 3 points with meaningful frequency spread
+        if (pts.length < 3) {
+          return { valid: false, count: pts.length, pts };
+        }
+        const n = pts.length;
+        let sumX = 0, sumY = 0;
+        for (const p of pts) {
+          sumX += p.nu;
+          sumY += p.uaMeas;
+        }
+        const meanX = sumX / n;
+        const meanY = sumY / n;
+
+        let sxx = 0, sxy = 0, syy = 0;
+        for (const p of pts) {
+          const dx = p.nu - meanX;
+          const dy = p.uaMeas - meanY;
+          sxx += dx * dx;
+          sxy += dx * dy;
+          syy += dy * dy;
+        }
+        if (sxx < 1e24) {
+          return { valid: false, count: pts.length, pts, reason: "频率跨度过小" };
+        }
+
+        const slope = sxy / sxx;          // V·s = h/e
+        const intercept = meanY - slope * meanX; // V = -W0/e
+        const hMeas = slope * PHYS.e;     // J·s
+        const relErrPct = Math.abs(hMeas - PHYS.h) / PHYS.h * 100;
+        const w0Meas = -intercept;        // eV
+
+        let ssRes = 0;
+        for (const p of pts) {
+          const pred = slope * p.nu + intercept;
+          ssRes += (p.uaMeas - pred) ** 2;
+        }
+        const r2 = syy > 1e-12 ? Math.max(0, 1 - ssRes / syy) : 1;
+
+        return {
+          valid: true,
+          count: n,
+          pts,
+          slope,
+          intercept,
+          hMeas,
+          relErrPct,
+          w0Meas,
+          r2
+        };
+      }
+
+      /* =========================================================
+         5. DOM Element References
+         ========================================================= */
+      const $ = id => document.getElementById(id);
+
+      const simCanvas = $("simCanvas");
+      const simCtx = simCanvas.getContext("2d");
+      const plotCanvas = $("plotCanvas");
+      const plotCtx = plotCanvas.getContext("2d");
+      const radarCanvas = $("radarCanvas");
+      const radarCtx = radarCanvas.getContext("2d");
+
+      /* =========================================================
+         6. Vacuum Phototube Micro-Simulation (Canvas 2D)
+         ========================================================= */
+      const photons = [];
+      const electrons = [];
+      const ripples = [];
+      let photonAcc = 0;
+      let lastFrameTime = performance.now();
+
+      function resizeCanvasToDisplay(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return { w: 0, h: 0, dpr: 1 };
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        return { w: rect.width, h: rect.height, dpr };
+      }
+
+      function spawnPhoton(geom) {
+        const spread = (Math.random() - 0.5) * 0.72;
+        const targetY = geom.tubeCy + spread * geom.plateH * 0.5;
+        photons.push({
+          x: geom.lampX,
+          y: geom.lampY,
+          tx: geom.cathodeX,
+          ty: targetY,
+          t: 0,
+          speed: 1.55 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function spawnElectron(hitY, phys) {
+        // Sample emitted electron normal kinetic energy K0 in [0.18*EkMax, EkMax]
+        // Ensure a fraction carry nearly full EkMax so turning point accurately hits anode at U = -Ua
+        const r = Math.random();
+        const frac = r < 0.25 ? (0.94 + 0.06 * Math.random()) : (0.18 + 0.82 * Math.pow(r, 0.65));
+        const k0 = phys.ekMax * frac;
+        const vRef = 0.62; // normalized tube lengths per second per sqrt(eV)
+        const vs0 = vRef * Math.sqrt(Math.max(0.02, k0));
+        electrons.push({
+          s: 0.008,         // normalized x from cathode(0) to anode(1)
+          yNorm: hitY,      // relative y offset in [-0.46, 0.46]
+          vy: (Math.random() - 0.5) * 0.08,
+          vs: vs0,
+          vRef,
+          k0,
+          eFrac: phys.ekMax > 0 ? k0 / phys.ekMax : 0,
+          trail: []
+        });
+      }
+
+      function stepSimulation(dt, phys) {
+        if (state.paused) return;
+        const clampedDt = Math.min(dt, 0.05);
+
+        // Update subtle noise jitter every 250ms
+        const now = performance.now();
+        if (now - state.lastNoiseTick > 250) {
+          state.noiseVal = (Math.random() - 0.5) * 2;
+          state.lastNoiseTick = now;
+        }
+
+        // Compute normalized geometry for spawning
+        const rect = simCanvas.getBoundingClientRect();
+        const w = rect.width || 600;
+        const h = rect.height || 280;
+        const geom = getTubeGeometry(w, h);
+
+        // Photon spawning proportional to light intensity
+        if (state.intensity > 0) {
+          const rate = 2.5 + (state.intensity / 100) * 22; // photons / sec
+          photonAcc += rate * clampedDt;
+          while (photonAcc >= 1) {
+            photonAcc -= 1;
+            if (photons.length < 48) spawnPhoton(geom);
+          }
+        }
+
+        // Advance photons
+        for (let i = photons.length - 1; i >= 0; i--) {
+          const p = photons[i];
+          p.t += p.speed * clampedDt;
+          p.x = geom.lampX + (p.tx - geom.lampX) * p.t;
+          p.y = geom.lampY + (p.ty - geom.lampY) * p.t;
+          if (p.t >= 1) {
+            const yNorm = (p.ty - geom.tubeCy) / geom.plateH;
+            ripples.push({
+              x: geom.cathodeX,
+              y: p.ty,
+              r: 2,
+              alpha: phys.aboveThreshold ? 0.85 : 0.45,
+              emitted: phys.aboveThreshold
+            });
+            if (phys.aboveThreshold && electrons.length < 75) {
+              spawnElectron(yNorm, phys);
+            }
+            photons.splice(i, 1);
+          }
+        }
+
+        // Advance electrons using exact work-energy kinematics:
+        // vs^2(s) = vRef^2 * (k0 + U * s) => a_s = 0.5 * vRef^2 * U
+        for (let i = electrons.length - 1; i >= 0; i--) {
+          const el = electrons[i];
+          const a_s = 0.5 * el.vRef * el.vRef * state.voltage;
+          // Velocity Verlet sub-step for crisp turning point accuracy
+          const sNext = el.s + el.vs * clampedDt + 0.5 * a_s * clampedDt * clampedDt;
+          el.vs += a_s * clampedDt;
+          el.s = sNext;
+          el.yNorm += el.vy * clampedDt;
+          if (el.yNorm < -0.47) { el.yNorm = -0.47; el.vy *= -0.5; }
+          if (el.yNorm > 0.47) { el.yNorm = 0.47; el.vy *= -0.5; }
+
+          el.trail.push({ s: el.s, yNorm: el.yNorm });
+          if (el.trail.length > 9) el.trail.shift();
+
+          if (el.s >= 1.0) {
+            // Reached anode A!
+            ripples.push({
+              x: geom.anodeX,
+              y: geom.tubeCy + el.yNorm * geom.plateH,
+              r: 2,
+              alpha: 0.7,
+              emitted: true,
+              anode: true
+            });
+            electrons.splice(i, 1);
+          } else if (el.s < 0) {
+            // Turned back to cathode K
+            electrons.splice(i, 1);
+          }
+        }
+
+        // Advance impact ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 34 * clampedDt;
+          rp.alpha -= 1.8 * clampedDt;
+          if (rp.alpha <= 0) ripples.splice(i, 1);
+        }
+      }
+
+      function getTubeGeometry(w, h) {
+        const isNarrow = w < 460;
+        const padX = isNarrow ? 22 : Math.max(24, w * 0.08);
+        const tubeW = Math.min(w - padX * 2, 540);
+        const tubeH = isNarrow ? Math.min(h * 0.48, 112) : Math.min(h * 0.54, 152);
+        const tubeX = (w - tubeW) * 0.5;
+        const tubeY = isNarrow ? Math.max(38, h * 0.44 - tubeH * 0.5) : (h * 0.46 - tubeH * 0.5);
+        const tubeCy = tubeY + tubeH * 0.5;
+        const cathodeX = tubeX + tubeW * 0.19;
+        const anodeX = tubeX + tubeW * 0.81;
+        const plateH = tubeH * 0.64;
+        const lampX = isNarrow ? (tubeX + tubeW * 0.56) : Math.max(30, tubeX + tubeW * 0.46);
+        const lampY = Math.max(18, tubeY - (isNarrow ? 18 : 24));
+        return { w, h, isNarrow, tubeX, tubeY, tubeW, tubeH, tubeCy, cathodeX, anodeX, plateH, lampX, lampY };
+      }
+
+      function drawSimulation(phys) {
+        const { w, h, dpr } = resizeCanvasToDisplay(simCanvas);
+        if (w <= 0 || h <= 0) return;
+
+        simCtx.save();
+        simCtx.scale(dpr, dpr);
+        simCtx.clearRect(0, 0, w, h);
+
+        const g = getTubeGeometry(w, h);
+        const rgb = wavelengthToRGB(state.lambda);
+
+        // Subtle optical table grid lines
+        simCtx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+        simCtx.lineWidth = 1;
+        for (let x = 24; x < w; x += 36) {
+          simCtx.beginPath();
+          simCtx.moveTo(x, 0);
+          simCtx.lineTo(x, h);
+          simCtx.stroke();
+        }
+        for (let y = 24; y < h; y += 36) {
+          simCtx.beginPath();
+          simCtx.moveTo(0, y);
+          simCtx.lineTo(w, y);
+          simCtx.stroke();
+        }
+
+        // External circuit wiring below tube
+        const wireY = Math.min(h - 22, g.tubeY + g.tubeH + Math.min(34, (h - (g.tubeY + g.tubeH)) * 0.54));
+        simCtx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.moveTo(g.cathodeX - 8, g.tubeCy);
+        simCtx.lineTo(g.tubeX - 12, g.tubeCy);
+        simCtx.lineTo(g.tubeX - 12, wireY);
+        simCtx.lineTo(g.anodeX + 20, wireY);
+        simCtx.lineTo(g.anodeX + 20, g.tubeCy);
+        simCtx.lineTo(g.anodeX + 6, g.tubeCy);
+        simCtx.stroke();
+
+        // Circuit badges: Variable Voltage Source & Microammeter
+        const midX = (g.cathodeX + g.anodeX) * 0.5;
+        const meterOffset = g.isNarrow ? 52 : 58;
+        drawCircuitMeter(simCtx, midX - meterOffset, wireY, `${state.voltage >= 0 ? "+" : ""}${state.voltage.toFixed(2)}V`, "电源 U", "#38bdf8");
+        const dispI = getDisplayCurrent(phys);
+        drawCircuitMeter(simCtx, midX + meterOffset, wireY, `${dispI.toFixed(2)}μA`, "微安表 G", dispI > 0.05 ? "#34d399" : "#94a3b8");
+
+        // Monochromatic light beam cone from lamp to cathode
+        if (state.intensity > 0) {
+          const alpha = 0.08 + (state.intensity / 100) * 0.24;
+          const beamGrad = simCtx.createLinearGradient(g.lampX, g.lampY, g.cathodeX, g.tubeCy);
+          beamGrad.addColorStop(0, `rgba(${rgb.r},${rgb.g},${rgb.b},${(alpha * 1.4).toFixed(3)})`);
+          beamGrad.addColorStop(1, `rgba(${rgb.r},${rgb.g},${rgb.b},${(alpha * 0.35).toFixed(3)})`);
+          simCtx.fillStyle = beamGrad;
+          simCtx.beginPath();
+          simCtx.moveTo(g.lampX - 7, g.lampY + 4);
+          simCtx.lineTo(g.lampX + 7, g.lampY + 4);
+          simCtx.lineTo(g.cathodeX, g.tubeCy + g.plateH * 0.48);
+          simCtx.lineTo(g.cathodeX, g.tubeCy - g.plateH * 0.48);
+          simCtx.closePath();
+          simCtx.fill();
+        }
+
+        // Vacuum glass envelope
+        const r = g.tubeH * 0.48;
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.roundRect(g.tubeX, g.tubeY, g.tubeW, g.tubeH, r);
+        const glassGrad = simCtx.createLinearGradient(0, g.tubeY, 0, g.tubeY + g.tubeH);
+        glassGrad.addColorStop(0, "rgba(186, 230, 253, 0.09)");
+        glassGrad.addColorStop(0.5, "rgba(15, 23, 42, 0.28)");
+        glassGrad.addColorStop(1, "rgba(148, 163, 184, 0.07)");
+        simCtx.fillStyle = glassGrad;
+        simCtx.fill();
+        simCtx.strokeStyle = "rgba(186, 230, 253, 0.35)";
+        simCtx.lineWidth = 1.6;
+        simCtx.stroke();
+
+        // Top quartz window highlight
+        simCtx.beginPath();
+        simCtx.moveTo(g.tubeX + r, g.tubeY + 3);
+        simCtx.lineTo(g.tubeX + g.tubeW - r, g.tubeY + 3);
+        simCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        simCtx.lineWidth = 2;
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Electric field arrows (optional)
+        if (state.showField && Math.abs(state.voltage) > 0.04) {
+          const strength = Math.min(1, Math.abs(state.voltage) / 4.0);
+          const dir = state.voltage > 0 ? -1 : 1; // E-field points from higher potential to lower potential
+          // If U_AK > 0, Anode is +, so E points right->left (accelerates e- to right)
+          simCtx.strokeStyle = state.voltage > 0
+            ? `rgba(56, 189, 248, ${(0.14 + 0.25 * strength).toFixed(3)})`
+            : `rgba(251, 146, 60, ${(0.16 + 0.28 * strength).toFixed(3)})`;
+          simCtx.lineWidth = 1.2;
+          const rows = 4;
+          for (let i = 0; i < rows; i++) {
+            const yy = g.tubeCy - g.plateH * 0.36 + (i / (rows - 1)) * g.plateH * 0.72;
+            const x1 = g.cathodeX + 26;
+            const x2 = g.anodeX - 26;
+            simCtx.setLineDash([5, 5]);
+            simCtx.beginPath();
+            simCtx.moveTo(x1, yy);
+            simCtx.lineTo(x2, yy);
+            simCtx.stroke();
+            simCtx.setLineDash([]);
+            // Arrow head in E direction
+            const ax = dir < 0 ? x1 + (x2 - x1) * 0.45 : x1 + (x2 - x1) * 0.55;
+            simCtx.beginPath();
+            simCtx.moveTo(ax, yy);
+            simCtx.lineTo(ax - dir * 7, yy - 3.5);
+            simCtx.moveTo(ax, yy);
+            simCtx.lineTo(ax - dir * 7, yy + 3.5);
+            simCtx.stroke();
+          }
+          // Field label
+          simCtx.fillStyle = state.voltage > 0 ? "rgba(125, 211, 252, 0.75)" : "rgba(253, 186, 116, 0.85)";
+          simCtx.font = "600 11px " + FONT_SANS;
+          simCtx.textAlign = "center";
+          simCtx.fillText(
+            state.voltage > 0 ? "正向加速电场 (F_e →)" : "反向遏止电场 (← F_e)",
+            (g.cathodeX + g.anodeX) * 0.5,
+            g.tubeY + 18
+          );
+        }
+
+        // Cathode plate (K) with slight metallic curvature
+        const metal = phys.metal;
+        simCtx.save();
+        simCtx.fillStyle = metal.color;
+        simCtx.strokeStyle = metal.accent;
+        simCtx.lineWidth = 2;
+        simCtx.beginPath();
+        simCtx.roundRect(g.cathodeX - 9, g.tubeCy - g.plateH * 0.5, 10, g.plateH, 4);
+        simCtx.fill();
+        simCtx.stroke();
+
+        // Anode plate (A)
+        simCtx.fillStyle = "#64748b";
+        simCtx.strokeStyle = "#cbd5e1";
+        simCtx.lineWidth = 1.6;
+        simCtx.beginPath();
+        simCtx.roundRect(g.anodeX, g.tubeCy - g.plateH * 0.46, 8, g.plateH * 0.92, 3);
+        simCtx.fill();
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Plate labels K & A
+        simCtx.fillStyle = "#e2e8f0";
+        simCtx.font = "700 12px " + FONT_SANS;
+        simCtx.textAlign = "center";
+        simCtx.fillText(`阴极 K (${metal.symbol})`, g.cathodeX - 4, g.tubeY + g.tubeH - 10);
+        const anodeSign = state.voltage > 0.01 ? "+" : (state.voltage < -0.01 ? "−" : "0");
+        simCtx.fillText(`阳极 A (${anodeSign})`, g.anodeX + 4, g.tubeY + g.tubeH - 10);
+
+        // Monochromatic light source housing
+        simCtx.save();
+        const angle = Math.atan2(g.tubeCy - g.lampY, g.cathodeX - g.lampX);
+        simCtx.translate(g.lampX, g.lampY);
+        simCtx.rotate(angle);
+        simCtx.fillStyle = "#1e293b";
+        simCtx.strokeStyle = "#64748b";
+        simCtx.lineWidth = 1.5;
+        simCtx.beginPath();
+        simCtx.roundRect(-18, -9, 26, 18, 4);
+        simCtx.fill();
+        simCtx.stroke();
+        // Glowing lens
+        simCtx.fillStyle = state.intensity > 0 ? rgb.css : "#334155";
+        simCtx.beginPath();
+        simCtx.ellipse(8, 0, 3.5, 7.5, 0, 0, Math.PI * 2);
+        simCtx.fill();
+        simCtx.restore();
+
+        // Lamp wavelength label
+        simCtx.fillStyle = "#e2e8f0";
+        simCtx.font = "600 11.5px " + FONT_MONO;
+        simCtx.textAlign = "left";
+        simCtx.fillText(
+          `${state.lambda.toFixed(1)} nm${state.lambda < 380 ? " [UV]" : ""}`,
+          g.lampX + 18,
+          g.lampY + 4
+        );
+
+        // Draw Photons (short glowing wavelets)
+        for (const p of photons) {
+          const ang = Math.atan2(p.ty - g.lampY, p.tx - g.lampX);
+          simCtx.save();
+          simCtx.translate(p.x, p.y);
+          simCtx.rotate(ang);
+          simCtx.strokeStyle = rgb.css;
+          simCtx.lineWidth = 2;
+          simCtx.shadowColor = rgb.css;
+          simCtx.shadowBlur = 8;
+          simCtx.beginPath();
+          for (let lx = -9; lx <= 9; lx += 1.5) {
+            const ly = Math.sin(lx * 0.95 + p.phase) * 2.8 * (1 - Math.abs(lx) / 11);
+            if (lx === -9) simCtx.moveTo(lx, ly);
+            else simCtx.lineTo(lx, ly);
+          }
+          simCtx.stroke();
+          simCtx.restore();
+        }
+
+        // Draw impact ripples
+        for (const rp of ripples) {
+          simCtx.save();
+          simCtx.beginPath();
+          simCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          simCtx.strokeStyle = rp.anode
+            ? `rgba(52, 211, 153, ${Math.max(0, rp.alpha).toFixed(3)})`
+            : rp.emitted
+              ? `rgba(56, 189, 248, ${Math.max(0, rp.alpha).toFixed(3)})`
+              : `rgba(248, 113, 113, ${Math.max(0, rp.alpha).toFixed(3)})`;
+          simCtx.lineWidth = 1.5;
+          simCtx.stroke();
+          simCtx.restore();
+        }
+
+        // Draw Photoelectrons with energy-mapped color & motion trails
+        const gapSpan = g.anodeX - (g.cathodeX + 2);
+        for (const el of electrons) {
+          const ex = g.cathodeX + 2 + el.s * gapSpan;
+          const ey = g.tubeCy + el.yNorm * g.plateH;
+          // Color from warm gold (lower Ek) to electric cyan (high Ek)
+          const hue = 192 + (1 - el.eFrac) * 145; // cyan ~192 to amber ~35
+          const elColor = el.eFrac > 0.65 ? "#38bdf8" : (el.eFrac > 0.35 ? "#60a5fa" : "#fbbf24");
+
+          if (el.trail.length > 1) {
+            simCtx.beginPath();
+            for (let k = 0; k < el.trail.length; k++) {
+              const tx = g.cathodeX + 2 + el.trail[k].s * gapSpan;
+              const ty = g.tubeCy + el.trail[k].yNorm * g.plateH;
+              if (k === 0) simCtx.moveTo(tx, ty);
+              else simCtx.lineTo(tx, ty);
+            }
+            simCtx.strokeStyle = el.vs < 0 ? "rgba(251, 146, 60, 0.45)" : "rgba(56, 189, 248, 0.38)";
+            simCtx.lineWidth = 1.8;
+            simCtx.stroke();
+          }
+
+          simCtx.save();
+          simCtx.fillStyle = elColor;
+          simCtx.shadowColor = elColor;
+          simCtx.shadowBlur = 8;
+          simCtx.beginPath();
+          simCtx.arc(ex, ey, 3.3, 0, Math.PI * 2);
+          simCtx.fill();
+          simCtx.fillStyle = "#ffffff";
+          simCtx.beginPath();
+          simCtx.arc(ex, ey, 1.3, 0, Math.PI * 2);
+          simCtx.fill();
+          simCtx.restore();
+        }
+
+        // Bottom-right micro legend (only on wider screens so it never crowds mobile meters)
+        if (!g.isNarrow) {
+          simCtx.fillStyle = "rgba(203, 213, 225, 0.72)";
+          simCtx.font = "500 11px " + FONT_SANS;
+          simCtx.textAlign = "right";
+          simCtx.fillText("蓝青点: 高能光电子  ·  琥珀点: 低能光电子", w - 12, h - 10);
+        }
+
+        simCtx.restore();
+      }
+
+      function drawCircuitMeter(ctx, cx, cy, valStr, label, accentColor) {
+        ctx.save();
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - 46, cy - 15, 92, 30, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = accentColor;
+        ctx.font = "700 11.5px " + FONT_MONO;
+        ctx.textAlign = "center";
+        ctx.fillText(valStr, cx, cy - 1);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 9.5px " + FONT_SANS;
+        ctx.fillText(label, cx, cy + 11);
+        ctx.restore();
+      }
+
+      /* =========================================================
+         7. Scientific Plot Renderer (I-U Curve & U_a-ν Linear Fit)
+         ========================================================= */
+      function drawPlot(phys) {
+        const { w, h, dpr } = resizeCanvasToDisplay(plotCanvas);
+        if (w <= 0 || h <= 0) return;
+
+        plotCtx.save();
+        plotCtx.scale(dpr, dpr);
+        plotCtx.clearRect(0, 0, w, h);
+
+        if (state.activePlot === "iu") {
+          drawIUPlot(plotCtx, w, h, phys);
+        } else {
+          drawMillikanPlot(plotCtx, w, h, phys);
+        }
+        plotCtx.restore();
+      }
+
+      function drawIUPlot(ctx, w, h, phys) {
+        const pad = { l: 50, r: 20, t: 18, b: 38 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const uMin = -4.0, uMax = 6.0;
+        const iMax = 58.0;
+
+        const xOf = u => pad.l + ((u - uMin) / (uMax - uMin)) * pw;
+        const yOf = cur => pad.t + ph - (Math.min(iMax, Math.max(0, cur)) / iMax) * ph;
+
+        // Grid
+        ctx.strokeStyle = "#e6edf6";
+        ctx.lineWidth = 1;
+        for (let u = -4; u <= 6; u += 1) {
+          const x = xOf(u);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.t);
+          ctx.lineTo(x, pad.t + ph);
+          ctx.stroke();
+        }
+        for (let cur = 0; cur <= 50; cur += 10) {
+          const y = yOf(cur);
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + pw, y);
+          ctx.stroke();
+        }
+
+        // Axes (U = 0 vertical axis & I = 0 horizontal axis)
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yOf(0));
+        ctx.lineTo(pad.l + pw, yOf(0));
+        ctx.moveTo(xOf(0), pad.t);
+        ctx.lineTo(xOf(0), pad.t + ph);
+        ctx.stroke();
+
+        // Axis tick labels
+        ctx.fillStyle = "#475569";
+        ctx.font = "500 11px " + FONT_MONO;
+        ctx.textAlign = "center";
+        for (let u = -4; u <= 6; u += 2) {
+          ctx.fillText(`${u}V`, xOf(u), pad.t + ph + 16);
+        }
+        ctx.textAlign = "right";
+        for (let cur = 0; cur <= 50; cur += 10) {
+          ctx.fillText(`${cur}`, pad.l - 7, yOf(cur) + 4);
+        }
+
+        // Axis Titles
+        ctx.fillStyle = "#1e3a5f";
+        ctx.font = "700 11.5px " + FONT_SANS;
+        ctx.textAlign = "right";
+        ctx.fillText("电压 U (V)", pad.l + pw, pad.t + ph + 31);
+        ctx.textAlign = "left";
+        ctx.fillText("光电流 I (μA)", pad.l + 4, pad.t + 11);
+
+        // Helper to plot one I-U curve
+        const traceCurve = (mId, lam, inten, color, lineWidth, dashed = false) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineWidth;
+          if (dashed) ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          const steps = 160;
+          for (let s = 0; s <= steps; s++) {
+            const u = uMin + (s / steps) * (uMax - uMin);
+            const p = computePhysics(mId, lam, inten, u);
+            const px = xOf(u);
+            const py = yOf(p.currentIdeal);
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        // Locked comparison curves
+        for (const c of state.lockedCurves) {
+          traceCurve(c.metalId, c.lambda, c.intensity, c.color, 2, true);
+        }
+
+        // Current active curve
+        traceCurve(state.metalId, state.lambda, state.intensity, "#2563eb", 2.6, false);
+
+        // Stopping voltage marker -Ua if above threshold
+        if (phys.aboveThreshold && phys.ua <= 4.0) {
+          const sx = xOf(-phys.ua);
+          ctx.save();
+          ctx.strokeStyle = "#d97706";
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(sx, pad.t + 16);
+          ctx.lineTo(sx, yOf(0));
+          ctx.stroke();
+          ctx.fillStyle = "#b45309";
+          ctx.font = "700 11px " + FONT_MONO;
+          ctx.textAlign = "center";
+          ctx.fillText(`-U_a`, sx, pad.t + 13);
+          ctx.restore();
+        }
+
+        // Operating point dot
+        const curX = xOf(state.voltage);
+        const curY = yOf(phys.currentIdeal);
+        ctx.save();
+        ctx.fillStyle = "#2563eb";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Legend & readout
+        const legendEl = $("plotLegend");
+        const chips = [
+          `<span class="legend-chip"><span class="legend-swatch" style="background:#2563eb"></span>当前 ${phys.metal.symbol} · ${state.lambda.toFixed(0)}nm · ${state.intensity}%</span>`
+        ];
+        for (const c of state.lockedCurves) {
+          chips.push(`<span class="legend-chip"><span class="legend-swatch" style="background:${c.color}"></span>${c.label}</span>`);
+        }
+        legendEl.innerHTML = chips.join("");
+        $("plotReadout").textContent = `当前点: U = ${state.voltage >= 0 ? "+" : ""}${state.voltage.toFixed(2)} V, I = ${getDisplayCurrent(phys).toFixed(2)} μA`;
+      }
+
+      function drawMillikanPlot(ctx, w, h, phys) {
+        const pad = { l: 52, r: 22, t: 18, b: 38 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const nuMin = 4.0, nuMax = 15.5; // x 10^14 Hz
+        const uMin = 0.0, uMax = 4.2;    // V
+
+        const xOf = nu14 => pad.l + ((nu14 - nuMin) / (nuMax - nuMin)) * pw;
+        const yOf = u => pad.t + ph - ((u - uMin) / (uMax - uMin)) * ph;
+
+        // Grid
+        ctx.strokeStyle = "#e6edf6";
+        ctx.lineWidth = 1;
+        for (let f = 4; f <= 15; f += 1) {
+          const x = xOf(f);
+          ctx.beginPath();
+          ctx.moveTo(x, pad.t);
+          ctx.lineTo(x, pad.t + ph);
+          ctx.stroke();
+        }
+        for (let u = 0; u <= 4; u += 1) {
+          const y = yOf(u);
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(pad.l + pw, y);
+          ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, pad.t);
+        ctx.lineTo(pad.l, pad.t + ph);
+        ctx.lineTo(pad.l + pw, pad.t + ph);
+        ctx.stroke();
+
+        // Ticks
+        ctx.fillStyle = "#475569";
+        ctx.font = "500 11px " + FONT_MONO;
+        ctx.textAlign = "center";
+        for (let f = 5; f <= 15; f += 2) {
+          ctx.fillText(`${f}`, xOf(f), pad.t + ph + 16);
+        }
+        ctx.textAlign = "right";
+        for (let u = 0; u <= 4; u += 1) {
+          ctx.fillText(`${u.toFixed(1)}`, pad.l - 7, yOf(u) + 4);
+        }
+
+        ctx.fillStyle = "#1e3a5f";
+        ctx.font = "700 11.5px " + FONT_SANS;
+        ctx.textAlign = "right";
+        ctx.fillText("频率 ν (×10¹⁴ Hz)", pad.l + pw, pad.t + ph + 31);
+        ctx.textAlign = "left";
+        ctx.fillText("遏止电压 U_a (V)", pad.l + 4, pad.t + 11);
+
+        // Theoretical reference line for current metal
+        if (state.showTheoLine) {
+          const slopeT = PHYS.h / PHYS.e;
+          const bT = -phys.metal.W0;
+          const x1 = Math.max(nuMin, phys.nu0_14);
+          const u1 = Math.max(0, slopeT * (x1 * 1e14) + bT);
+          let x2 = nuMax;
+          let u2 = slopeT * (x2 * 1e14) + bT;
+          if (u2 > uMax) {
+            x2 = ((uMax - bT) / slopeT) / 1e14;
+            u2 = uMax;
+          }
+          ctx.save();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(xOf(x1), yOf(u1));
+          ctx.lineTo(xOf(Math.min(nuMax, Math.max(nuMin, x2))), yOf(Math.min(uMax, Math.max(0, u2))));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Student fitted line
+        const fit = computeLinearFit(state.metalId);
+        if (fit.valid) {
+          const nuIntercept14 = (-fit.intercept / fit.slope) / 1e14;
+          const nuStart = Math.max(nuMin, nuIntercept14);
+          const uStart = Math.max(0, fit.slope * (nuStart * 1e14) + fit.intercept);
+          let nuEnd = nuMax;
+          let uEnd = fit.slope * (nuEnd * 1e14) + fit.intercept;
+          if (uEnd > uMax && fit.slope > 0) {
+            nuEnd = ((uMax - fit.intercept) / fit.slope) / 1e14;
+            uEnd = uMax;
+          }
+          ctx.save();
+          ctx.strokeStyle = "#2563eb";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(xOf(nuStart), yOf(uStart));
+          ctx.lineTo(xOf(Math.min(nuMax, Math.max(nuMin, nuEnd))), yOf(Math.min(uMax, Math.max(0, uEnd))));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Scatter points for current metal
+        const pts = state.records.filter(r => r.metalId === state.metalId);
+        for (const p of pts) {
+          const px = xOf(p.nu / 1e14);
+          const py = yOf(p.uaMeas);
+          ctx.save();
+          ctx.fillStyle = "#1e3a5f";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Empty hint overlay
+        if (pts.length === 0) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "600 12.5px " + FONT_SANS;
+          ctx.textAlign = "center";
+          ctx.fillText(`当前靶材(${phys.metal.name})暂无实测数据点，请测出遏止电压后记录`, pad.l + pw * 0.5, pad.t + ph * 0.48);
+        }
+
+        // Legend & readout
+        const chips = [
+          `<span class="legend-chip"><span class="legend-swatch" style="background:#1e3a5f"></span>${phys.metal.name}靶实测点 (${pts.length})</span>`
+        ];
+        if (fit.valid) {
+          chips.push(`<span class="legend-chip"><span class="legend-swatch" style="background:#2563eb"></span>拟合直线 R²=${fit.r2.toFixed(4)}</span>`);
+        }
+        if (state.showTheoLine) {
+          chips.push(`<span class="legend-chip"><span class="legend-swatch" style="background:#94a3b8"></span>理论直线</span>`);
+        }
+        $("plotLegend").innerHTML = chips.join("");
+        $("plotReadout").textContent = fit.valid
+          ? `h_测 = ${(fit.hMeas * 1e34).toFixed(3)}×10⁻³⁴ J·s (误差 ${fit.relErrPct.toFixed(2)}%)`
+          : `再采集 ${Math.max(0, 3 - pts.length)} 组不同波长数据即可触发线性拟合`;
+      }
+
+      /* =========================================================
+         8. UI Updates & Task Auto-Tracking
+         ========================================================= */
+      function renderMetals() {
+        const grid = $("metalGrid");
+        grid.innerHTML = METALS.map(m => {
+          const lam0 = (PHYS.hc_eV_nm / m.W0).toFixed(0);
+          return `
+            <button type="button" class="metal-btn ${m.id === state.metalId ? "active" : ""}" data-metal="${m.id}">
+              <span class="metal-name">${m.name} (${m.symbol})</span>
+              <span class="metal-meta mono">W₀=${m.W0.toFixed(2)}eV · λ₀=${lam0}nm</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderMercuryPresets() {
+        const wrap = $("mercuryPresets");
+        wrap.innerHTML = MERCURY_LINES.map(item => {
+          const rgb = wavelengthToRGB(item.nm).css;
+          return `
+            <button type="button" class="preset-btn" data-lambda="${item.nm}">
+              <span class="preset-dot" style="background:${rgb}"></span>
+              <span>${item.label}</span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function updateHUDAndControls(phys) {
+        const dispI = getDisplayCurrent(phys);
+
+        // State badge
+        const badge = $("stateBadge");
+        const compactBadge = window.innerWidth < 520;
+        badge.className = "state-badge " + phys.regime;
+        if (phys.regime === "off") badge.textContent = compactBadge ? "光源关闭" : "光源已关闭 (P = 0%)";
+        else if (phys.regime === "cutoff") badge.textContent = compactBadge ? "低于红限 · I=0" : `低于红限频率 (λ > λ₀ = ${phys.lambda0.toFixed(1)} nm)`;
+        else if (phys.regime === "stop") badge.textContent = compactBadge ? "遏止态 · 电子折返" : "反向遏止态 (电子折返 · I = 0)";
+        else badge.textContent = state.voltage < 0 ? (compactBadge ? "减速发射态" : "反向减速发射态") : "光电子发射态";
+
+        // HUD metrics
+        const curEl = $("hudCurrent");
+        curEl.textContent = `${dispI.toFixed(2)} μA`;
+        curEl.className = `hud-value mono ${dispI > 0.05 ? "current-active" : "current-zero"}`;
+        $("hudSat").textContent = phys.aboveThreshold
+          ? `饱和值 I_s = ${phys.iSat.toFixed(1)} μA`
+          : `高于红限波长 λ₀`;
+
+        $("hudVoltage").textContent = `${state.voltage >= 0 ? "+" : ""}${state.voltage.toFixed(2)} V`;
+        $("hudStopHint").textContent = phys.aboveThreshold
+          ? `红限 λ₀ = ${phys.lambda0.toFixed(1)} nm`
+          : `需 λ < ${phys.lambda0.toFixed(1)} nm`;
+
+        $("hudPhotonE").textContent = `${phys.photonE.toFixed(2)} eV`;
+        $("hudFreq").textContent = `ν = ${phys.nu14.toFixed(2)}×10¹⁴ Hz`;
+
+        $("hudEkMax").textContent = `${phys.ekMax.toFixed(2)} eV`;
+        $("hudWorkFn").textContent = `逸出功 W₀ = ${phys.metal.W0.toFixed(2)} eV`;
+
+        // Control labels
+        $("ctrlMetalInfo").textContent = `${phys.metal.name} ${phys.metal.symbol} · λ₀ = ${phys.lambda0.toFixed(1)} nm`;
+        $("ctrlLambdaVal").textContent = `${state.lambda.toFixed(1)} nm (${wavelengthBandName(state.lambda)})`;
+        $("ctrlIntensityVal").textContent = `${state.intensity}%`;
+        $("ctrlVoltageVal").textContent = `${state.voltage >= 0 ? "+" : ""}${state.voltage.toFixed(2)} V`;
+
+        // Dynamic live tip
+        const tip = $("deskLiveTip");
+        if (phys.regime === "off") {
+          tip.textContent = "当前光强为 0%，请拉动光强滑块或点击上方光强预设开启单色光源。";
+        } else if (phys.regime === "cutoff") {
+          tip.textContent = `当前光子能量 ${phys.photonE.toFixed(2)} eV 小于${phys.metal.name}的逸出功 ${phys.metal.W0.toFixed(2)} eV，提高光强依然无电子逸出。请把波长调到 ${phys.lambda0.toFixed(1)} nm 以下。`;
+        } else if (state.voltage < 0 && dispI <= 0.08) {
+          tip.textContent = `光电流已接近零点（${dispI.toFixed(2)} μA）。确认刚好处于临界零点后，点击“记录当前遏止电压”写入拟合数据表。`;
+        } else {
+          tip.textContent = `当前已产生光电效应（E_k,max = ${phys.ekMax.toFixed(2)} eV）。可点击“锁定 I-U 对比曲线”比较不同光强/波长，或向负方向微调电压测遏止电压。`;
+        }
+
+        // AI telemetry bar
+        $("aiTelemetryText").textContent = `已感知: ${phys.metal.name}${phys.metal.symbol} | ${state.lambda.toFixed(1)}nm | P=${state.intensity}% | U=${state.voltage >= 0 ? "+" : ""}${state.voltage.toFixed(2)}V | I=${dispI.toFixed(2)}μA`;
+
+        checkAutoTasks(phys);
+      }
+
+      function checkAutoTasks(phys) {
+        let changed = false;
+
+        // Task 1: Verify cutoff wavelength with strong light (intensity >= 50% and below threshold)
+        if (!state.tasks.cutoffVerified && !phys.aboveThreshold && state.intensity >= 50) {
+          state.tasks.cutoffVerified = true;
+          changed = true;
+          showToast("达成探究任务 1：已验证红限波长现象");
+        }
+
+        // Task 2: Compare two locked I-U curves with same metal, same lambda, different intensity (>= 20% diff)
+        if (!state.tasks.intensityCompared && state.lockedCurves.length >= 2) {
+          outer: for (let i = 0; i < state.lockedCurves.length; i++) {
+            for (let j = i + 1; j < state.lockedCurves.length; j++) {
+              const a = state.lockedCurves[i], b = state.lockedCurves[j];
+              if (a.metalId === b.metalId && Math.abs(a.lambda - b.lambda) < 1 && Math.abs(a.intensity - b.intensity) >= 20) {
+                state.tasks.intensityCompared = true;
+                changed = true;
+                showToast("达成探究任务 2：已对比同波长不同光强的 I-U 曲线");
+                break outer;
+              }
+            }
+          }
+        }
+
+        // Task 3 & 4: At least 3 distinct wavelengths on the same metal + valid linear fit with R^2 >= 0.95
+        for (const m of METALS) {
+          const pts = state.records.filter(r => r.metalId === m.id);
+          if (pts.length >= 3) {
+            const sorted = [...pts].sort((a, b) => a.lambda - b.lambda);
+            let distinct = 1;
+            for (let k = 1; k < sorted.length; k++) {
+              if (sorted[k].lambda - sorted[k - 1].lambda >= 15) distinct++;
+            }
+            if (!state.tasks.threePointsRecorded && distinct >= 3) {
+              state.tasks.threePointsRecorded = true;
+              changed = true;
+              showToast("达成探究任务 3：已采集 3 组以上不同波长遏止电压");
+            }
+            const fit = computeLinearFit(m.id);
+            if (!state.tasks.fitCompleted && fit.valid && fit.r2 >= 0.95) {
+              state.tasks.fitCompleted = true;
+              changed = true;
+              showToast(`达成探究任务 4：完成普朗克常量拟合（误差 ${fit.relErrPct.toFixed(2)}%）`);
+            }
+          }
+        }
+
+        if (changed) {
+          updateAssessmentUI();
+          renderQuickPrompts();
+        }
+      }
+
+      /* =========================================================
+         9. Data Table & Fit UI
+         ========================================================= */
+      function renderDataPanel() {
+        const phys = computePhysics();
+        const body = $("dataTableBody");
+        const empty = $("dataEmptyHint");
+        $("dataCountBadge").textContent = String(state.records.length);
+
+        if (state.records.length === 0) {
+          body.innerHTML = "";
+          empty.style.display = "block";
+        } else {
+          empty.style.display = "none";
+          body.innerHTML = state.records.map(r => {
+            const m = getMetal(r.metalId);
+            const diff = r.uaMeas - r.uaTheo;
+            const diffColor = Math.abs(diff) <= 0.05 ? "#15803d" : (Math.abs(diff) <= 0.15 ? "#b45309" : "#dc2626");
+            return `
+              <tr>
+                <td><strong>${m.name}(${m.symbol})</strong></td>
+                <td class="mono">${r.lambda.toFixed(1)}</td>
+                <td class="mono">${(r.nu / 1e14).toFixed(2)}</td>
+                <td class="mono">${r.uaMeas.toFixed(2)}</td>
+                <td class="mono" style="color:${diffColor}">${diff >= 0 ? "+" : ""}${diff.toFixed(2)}V</td>
+                <td><button type="button" class="btn btn-sm btn-ghost" data-del-record="${r.id}">删除</button></td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        const fit = computeLinearFit(state.metalId);
+        $("fitMetalTheory").textContent = `${phys.metal.name}靶理论逸出功 ${phys.metal.W0.toFixed(2)} eV`;
+        if (fit.valid) {
+          $("fitHVal").textContent = `${(fit.hMeas * 1e34).toFixed(3)}×10⁻³⁴ J·s`;
+          $("fitErrVal").textContent = `${fit.relErrPct.toFixed(2)}%`;
+          $("fitR2Val").textContent = `R² = ${fit.r2.toFixed(4)} (${fit.count} 组点)`;
+          $("fitSlopeVal").textContent = `${(fit.slope * 1e15).toFixed(3)}×10⁻¹⁵ V·s`;
+          $("fitW0Val").textContent = `${fit.w0Meas.toFixed(2)} eV`;
+        } else {
+          const countForMetal = state.records.filter(r => r.metalId === state.metalId).length;
+          $("fitHVal").textContent = `当前靶材 ${countForMetal}/3 组`;
+          $("fitErrVal").textContent = "--";
+          $("fitR2Val").textContent = fit.reason || "需同靶材 ≥ 3 组不同波长";
+          $("fitSlopeVal").textContent = "--";
+          $("fitW0Val").textContent = "--";
+        }
+      }
+
+      /* =========================================================
+         10. Context-Aware AI Physics Tutor (Offline + Optional Cloud)
+         ========================================================= */
+      function buildTelemetryContext() {
+        const phys = computePhysics();
+        const dispI = getDisplayCurrent(phys);
+        const fit = computeLinearFit(state.metalId);
+        const metalRecords = state.records.filter(r => r.metalId === state.metalId);
+        return {
+          metalName: phys.metal.name,
+          metalSymbol: phys.metal.symbol,
+          W0: phys.metal.W0,
+          lambda0: Number(phys.lambda0.toFixed(1)),
+          lambda: state.lambda,
+          nu14: Number(phys.nu14.toFixed(2)),
+          photonE: Number(phys.photonE.toFixed(2)),
+          ekMax: Number(phys.ekMax.toFixed(2)),
+          uaTheo: Number(phys.ua.toFixed(2)),
+          intensity: state.intensity,
+          voltage: state.voltage,
+          current: Number(dispI.toFixed(2)),
+          iSat: Number(phys.iSat.toFixed(2)),
+          regime: phys.regime,
+          lockedCurvesCount: state.lockedCurves.length,
+          recordsCount: metalRecords.length,
+          fitValid: fit.valid,
+          hMeas1e34: fit.valid ? Number((fit.hMeas * 1e34).toFixed(3)) : null,
+          relErrPct: fit.valid ? Number(fit.relErrPct.toFixed(2)) : null,
+          w0Meas: fit.valid ? Number(fit.w0Meas.toFixed(2)) : null,
+          r2: fit.valid ? Number(fit.r2.toFixed(4)) : null,
+          tasks: { ...state.tasks }
+        };
+      }
+
+      function getDynamicSuggestions() {
+        const phys = computePhysics();
+        const fit = computeLinearFit(state.metalId);
+        if (phys.regime === "off") {
+          return ["如何开始这个实验？", "光强对光电效应有什么影响？", "爱因斯坦光电效应方程是什么？"];
+        }
+        if (phys.regime === "cutoff") {
+          return ["为什么现在光电流是 0？", "把光强拉满能打出电子吗？", "当前靶材的红限波长是多少？", "经典波动理论为什么失效？"];
+        }
+        if (fit.valid) {
+          return ["帮我分析当前的拟合误差", "U_a-ν 直线的斜率和截距代表什么？", "为什么不同金属的直线互相平行？", "我还有哪些探究任务未完成？"];
+        }
+        if (phys.regime === "stop") {
+          return ["电子为什么半途折返了？", "现在读到的电压就是遏止电压吗？", "如何用多组遏止电压求普朗克常量？"];
+        }
+        return ["怎么精确测出当前遏止电压？", "增加光强时 I-U 曲线怎么变？", "经典波动理论与光子假说有何区别？", "下一步该做什么任务？"];
+      }
+
+      function renderQuickPrompts() {
+        const list = getDynamicSuggestions();
+        $("quickPrompts").innerHTML = list.map(q =>
+          `<button type="button" class="quick-chip" data-quick-q="${escapeHtml(q)}">${escapeHtml(q)}</button>`
+        ).join("");
+      }
+
+      function generateOfflineReply(question) {
+        const q = question.trim();
+        const ql = q.toLowerCase();
+        const phys = computePhysics();
+        const dispI = getDisplayCurrent(phys);
+        const fit = computeLinearFit(state.metalId);
+        const metalPts = state.records.filter(r => r.metalId === state.metalId);
+
+        // 1. Error analysis / linear fit inspection
+        if (/误差|拟合|斜率|截距|普朗克|h值|数据表|数据点/.test(ql)) {
+          if (fit.valid) {
+            // Find the point with the largest deviation from theoretical U_a
+            let worst = metalPts[0];
+            for (const p of metalPts) {
+              if (Math.abs(p.uaMeas - p.uaTheo) > Math.abs(worst.uaMeas - worst.uaTheo)) worst = p;
+            }
+            const dev = worst.uaMeas - worst.uaTheo;
+            const errNote = Math.abs(dev) > 0.06
+              ? `逐点核对发现，偏差最大的记录在 λ = ${worst.lambda.toFixed(1)} nm（你记录的 U_a = ${worst.uaMeas.toFixed(2)} V，理论值约 ${worst.uaTheo.toFixed(2)} V，偏${dev > 0 ? "高" : "低"} ${Math.abs(dev).toFixed(2)} V）。${dev > 0 ? "原因是反向电压调过头了，电流归零后仍继续往负方向调。" : "原因是光电流尚未完全归零就按了记录。"}建议在“数据拟合”表里删掉该点并重新微调读取。`
+              : `你的每组测点都紧贴临界零点，最大单点偏差仅 ${Math.abs(dev).toFixed(2)} V，数据质量很稳定。`;
+            return [
+              `当前基于${phys.metal.name}靶的 ${fit.count} 组数据，最小二乘拟合结果为：h_测 = ${(fit.hMeas * 1e34).toFixed(3)}×10⁻³⁴ J·s（相对误差 ${fit.relErrPct.toFixed(2)}%），拟合优度 R² = ${fit.r2.toFixed(4)}，反推逸出功 W₀ = ${fit.w0Meas.toFixed(2)} eV（理论值 ${phys.metal.W0.toFixed(2)} eV）。`,
+              `物理意义：由 U_a = (h/e)·ν − W₀/e 可知，直线斜率 k = h/e 与靶材无关（所有金属的直线互相平行），纵截距绝对值等于 W₀/e，横截距即为截止频率 ν₀。`,
+              errNote
+            ].join("\n\n");
+          } else {
+            const usable = MERCURY_LINES.filter(l => l.nm < phys.lambda0 - 8).map(l => `${l.nm}nm`).slice(0, 4);
+            return [
+              `你当前在${phys.metal.name}靶下已记录 ${metalPts.length} 组数据，至少需要同一靶材的 3 组不同波长数据才能进行最小二乘线性拟合。`,
+              usable.length >= 3
+                ? `对${phys.metal.name}靶（红限 ${phys.lambda0.toFixed(1)} nm），推荐选用汞灯谱线 ${usable.join("、")} 分别测出遏止电压。`
+                : `${phys.metal.name}靶逸出功较大（λ₀ = ${phys.lambda0.toFixed(1)} nm），建议把波长滑块在 200 nm ~ ${Math.floor(phys.lambda0 - 15)} nm 紫外区间选 3 个间隔较宽的波长，或者改选钾(K)靶配合汞灯谱线测量。`,
+              `拟合原理：U_a = (h/e)·ν − W₀/e，直线斜率乘以元电荷 e 即可求得普朗克常量 h。`
+            ].join("\n\n");
+          }
+        }
+
+        // 2. Why current is 0 / threshold diagnosis
+        if (/为什么.*(0|零|没.*电流|无.*电流|没电子|打不出)|光强.*打出|红限|截止/.test(ql)) {
+          if (phys.regime === "off") {
+            return `当前入射光强 P = 0%，光源处于遮光状态，没有光子射向阴极，所以光电流为 0。请把光强滑块调高（例如 60%）。`;
+          }
+          if (phys.regime === "cutoff") {
+            return [
+              `当前发生的是“低于红限频率”现象：你选的是${phys.metal.name}靶（逸出功 W₀ = ${phys.metal.W0.toFixed(2)} eV，红限波长 λ₀ = ${phys.lambda0.toFixed(1)} nm），而当前 ${state.lambda.toFixed(1)} nm 入射光的单个光子能量只有 hν = ${phys.photonE.toFixed(2)} eV。`,
+              `由于单光子能量小于逸出功（hν < W₀），单个电子吸收一个光子后仍无法脱离金属束缚。此时把光强拉到 100% 只是增加了光子数量，每个光子的能量不变，因此依然打不出光电子。`,
+              `建议操作：把波长调小到 ${phys.lambda0.toFixed(1)} nm 以下（或换用逸出功更低的钾 K 靶），立刻就能看到光电子逸出。`
+            ].join("\n\n");
+          }
+          if (phys.regime === "stop") {
+            return [
+              `现在阴极其实已经打出了光电子（hν = ${phys.photonE.toFixed(2)} eV > W₀ = ${phys.metal.W0.toFixed(2)} eV，最大初动能 E_k,max = ${phys.ekMax.toFixed(2)} eV），但光电流显示为 0 μA。`,
+              `原因是当前施加了较强反向电压 U = ${state.voltage.toFixed(2)} V，反向电场阻力把动能最大的光电子都在到达阳极前减速推回了阴极。把电压回调到 −${phys.ua.toFixed(2)} V 以上，电流就会重新出现。`
+            ].join("\n\n");
+          }
+          return [
+            `目前微安表读数为 ${dispI.toFixed(2)} μA（已有光电流）。当前${phys.metal.name}靶的红限波长为 λ₀ = ${phys.lambda0.toFixed(1)} nm（截止频率 ν₀ = ${phys.nu0_14.toFixed(2)}×10¹⁴ Hz）。`,
+            `想亲自观察红限效应，可以把波长拉到 ${Math.min(750, Math.ceil(phys.lambda0 + 25))} nm 并保持光强 ≥ 50%，你会看到光电流立即归零。`
+          ].join("\n\n");
+        }
+
+        // 3. Stopping voltage measurement & electron turn-back
+        if (/遏止|折返|回头|怎么测|精确|归零|零点/.test(ql)) {
+          if (!phys.aboveThreshold) {
+            return `当前波长（${state.lambda.toFixed(1)} nm）高于${phys.metal.name}靶的红限波长（${phys.lambda0.toFixed(1)} nm），尚未产生光电子，无法测量遏止电压。请先减小波长。`;
+          }
+          const nearZero = state.voltage < 0 && dispI <= 0.05;
+          const overShot = state.voltage < -phys.ua - 0.08;
+          let liveAdvice = "";
+          if (overShot) {
+            liveAdvice = `注意：你现在的反向电压 U = ${state.voltage.toFixed(2)} V 已经调过头了（过深进入零电流区）。请点击“+0.01V”缓慢往回找，直到电流刚跳出 0.00 μA，再退回一格刚好归零的位置，这样测出的遏止电压最准。`;
+          } else if (nearZero) {
+            liveAdvice = `当前电压 U = ${state.voltage.toFixed(2)} V 已经位于临界遏止点附近（I = ${dispI.toFixed(2)} μA），可以点击“记录当前遏止电压”写入数据表。`;
+          } else {
+            liveAdvice = `操作建议：先用滑块把电压调到负值，观察到光电子开始减速折返、电流接近 0 时，改用“−0.01V / +0.01V”按钮找到微安表刚好变为 0.00 μA 的临界点。`;
+          }
+          return [
+            `电子半途折返的物理机制：当阳极接负电位（U < 0）时，管内形成阻滞电场，对光电子做负功。初动能小于 e|U| 的电子动能耗尽后会掉头飞回阴极。当连动能最大的电子也刚好停在阳极前时，对应的反向电压幅值就是遏止电压 U_a（满足 eU_a = E_k,max）。`,
+            liveAdvice
+          ].join("\n\n");
+        }
+
+        // 4. Intensity & saturation current
+        if (/光强|饱和|强度|亮度|曲线/.test(ql)) {
+          return [
+            `光强决定单位时间内射向阴极的光子总数，从而决定单位时间逸出的光电子总数。因此保持波长不变、增大光强时，饱和光电流 I_s 成正比增大。`,
+            `单个光子的能量只由频率决定（E = hν），与光强无关，所以光电子的最大初动能与遏止电压 U_a 保持不变。`,
+            `验证方法：保持当前 ${state.lambda.toFixed(1)} nm 不变，先在 40% 光强点击“锁定 I-U 对比曲线”，再调到 100% 光强再锁定一次，在 I-U 图中可以看到两条曲线交于左侧同一个 −U_a 点，右侧饱和高度相差 2.5 倍。`
+          ].join("\n\n");
+        }
+
+        // 5. Classical wave theory vs Quantum photon theory
+        if (/经典|波动|爱因斯坦|光子假说|区别|解释不了|失败/.test(ql)) {
+          return [
+            `经典电磁波动理论认为光能连续分布、振幅越大能量越高，它在光电效应中遇到三个无法解释的实验事实：`,
+            `1. 红限频率的存在：经典理论以为强红光照久了总能累积够能量，实验显示只要频率低于 ν₀，多强的光都打不出电子。\n2. 遏止电压与光强无关：经典理论预测光越强电子动能越大，实验显示最大初动能只随频率线性增加。\n3. 瞬时性：经典理论估算弱光需数分钟积累能量，实验显示照射后约 10⁻⁹ 秒内即有电子逸出。`,
+            `爱因斯坦提出光量子假说：光由一份份能量为 hν 的光子组成，金属中电子一次性吸收整份光子能量，满足方程 hν = W₀ + E_k,max，完美解释了上述全部规律。`
+          ].join("\n\n");
+        }
+
+        // 6. Different metals / parallel lines / work function
+        if (/金属|靶材|逸出功|平行|钾|钠|钙|锌|铜|铂/.test(ql)) {
+          return [
+            `逸出功 W₀ 是电子挣脱金属表面束缚所需的最小能量，只取决于金属材料本身。本实验内置 6 种靶材：钾(2.25 eV)、钠(2.28 eV)、钙(2.87 eV)、锌(4.31 eV)、铜(4.70 eV)、铂(5.65 eV)。`,
+            `在 U_a-ν 坐标系中，方程 U_a = (h/e)ν − W₀/e 是一组斜率完全相同（均为 h/e）的平行直线。换用逸出功更大的金属（如从钾换成锌），直线整体向右平移，红限频率 ν₀ 变大，纵截距下移，但斜率保持不变。`
+          ].join("\n\n");
+        }
+
+        // 7. Equations & derivation
+        if (/方程|公式|推导|计算|怎么算/.test(ql)) {
+          return [
+            `核心公式链：\n1. 单光子能量：E = hν = hc / λ（实用换算：E[eV] ≈ 1239.84 / λ[nm]）\n2. 爱因斯坦光电效应方程：E_k,max = hν − W₀\n3. 动能定理与遏止电压：eU_a = E_k,max ⇒ U_a = (h/e)ν − W₀/e\n4. 截止频率与红限波长：ν₀ = W₀ / h，λ₀ = hc / W₀`,
+            `代入你当前面板参数（${phys.metal.name}靶 W₀ = ${phys.metal.W0.toFixed(2)} eV，λ = ${state.lambda.toFixed(1)} nm）：\nhν = ${phys.photonE.toFixed(2)} eV，${phys.aboveThreshold ? `E_k,max = ${phys.photonE.toFixed(2)} − ${phys.metal.W0.toFixed(2)} = ${phys.ekMax.toFixed(2)} eV，对应理论遏止电压 U_a = ${phys.ua.toFixed(2)} V。` : `hν ≤ W₀，不产生光电子。`}`
+          ].join("\n\n");
+        }
+
+        // 8. Tasks / guidance / how to start
+        if (/任务|步骤|怎么做|下一步|开始|满分|流程/.test(ql)) {
+          const todo = [];
+          if (!state.tasks.cutoffVerified) todo.push(`任务 1（验证红限）：把光强调到 ≥ 50%，把波长拉到 ${Math.ceil(phys.lambda0 + 20)} nm 以上观察零电流。`);
+          if (!state.tasks.intensityCompared) todo.push("任务 2（对比光强）：固定能发光的波长，在 40% 和 100% 光强下各点一次“锁定 I-U 对比曲线”。");
+          if (!state.tasks.threePointsRecorded) todo.push(`任务 3（采点测 U_a）：在${phys.metal.name}靶下选 3 个不同波长，分别调至刚归零的负电压并点“记录当前遏止电压”。`);
+          if (!state.tasks.fitCompleted) todo.push("任务 4（完成拟合）：确保同靶材 3 组以上数据线性度 R² ≥ 0.95。");
+          return todo.length > 0
+            ? `你还有 ${todo.length} 项探究任务待完成：\n` + todo.join("\n") + `\n完成后别忘了去“实验评估”标签提交 4 道概念诊断题，即可生成完整实验报告。`
+            : `4 项探究操作任务已全部达成！接下来可以在“实验评估”面板提交概念诊断测验，并导出你的实验评估报告图片。`;
+        }
+
+        // 9. Mercury lamp explanation
+        if (/汞灯|谱线|滤光片|365|404|435|546|577/.test(ql)) {
+          return `大学物理实验室常用高压汞灯配合单色滤光片提供稳定单色光，其典型特征谱线为 365.0 nm（紫）、404.7 nm（蓝紫）、435.8 nm（蓝）、546.1 nm（绿）和 577.0 nm（黄），本平台额外加入了 253.7 nm 紫外谱线以便研究高逸出功金属（如锌、铜）。`;
+        }
+
+        // 10. Context-aware general fallback
+        return [
+          `已读取你当前的实验台状态：${phys.metal.name}(${phys.metal.symbol})靶（W₀ = ${phys.metal.W0.toFixed(2)} eV，λ₀ = ${phys.lambda0.toFixed(1)} nm），入射光 λ = ${state.lambda.toFixed(1)} nm（hν = ${phys.photonE.toFixed(2)} eV），光强 ${state.intensity}%，电压 ${state.voltage >= 0 ? "+" : ""}${state.voltage.toFixed(2)} V，光电流 ${dispI.toFixed(2)} μA。`,
+          `你可以直接问我：当前现象的物理解释、如何精确测遏止电压、拟合误差排查、光强与频率规律对比，或经典波动理论的局限。如需开放式深度讨论，也可点右上角“AI设置”接入个人云端大模型 API。`
+        ].join("\n\n");
+      }
+
+      async function queryCloudLLM(userMessage) {
+        const cfg = state.apiConfig;
+        if (!cfg || cfg.preset === "offline" || !cfg.endpoint || !cfg.key) return null;
+
+        const ctxJson = JSON.stringify(buildTelemetryContext());
+        const systemPrompt = [
+          "你是大学物理《光电效应虚拟仿真实验》的随堂 AI 实验助教。",
+          "请用简洁、直接、物理严谨的中文回答学生问题，紧密结合下方实时实验台状态数据，给出可操作的下一步建议。",
+          "避免使用空洞套话，直接给物理原理、数值核对与操作指引。",
+          "当前实验台实时遥测 JSON：" + ctxJson
+        ].join("\n");
+
+        const recent = state.chatHistory.slice(-6).map(m => ({ role: m.role, content: m.content }));
+        const payload = {
+          model: cfg.model || "deepseek-chat",
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...recent,
+            { role: "user", content: userMessage }
+          ],
+          temperature: 0.4,
+          max_tokens: 450
+        };
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 14000);
+        try {
+          const resp = await fetch(cfg.endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${cfg.key}`
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const text = data?.choices?.[0]?.message?.content?.trim();
+          return text || null;
+        } catch (err) {
+          clearTimeout(timer);
+          console.warn("Cloud LLM request failed, falling back to local engine:", err);
+          return null;
+        }
+      }
+
+      function appendChatMessage(role, content, tag = "") {
+        state.chatHistory.push({ role, content, tag });
+        const log = $("chatLog");
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        const label = role === "user" ? "我" : (tag ? `AI 实验助教 · ${tag}` : "AI 实验助教");
+        const paragraphs = content.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+        div.innerHTML = `<div class="msg-meta">${escapeHtml(label)}</div>${paragraphs}`;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      async function handleSendChat(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        appendChatMessage("user", trimmed);
+        $("chatInput").value = "";
+
+        const useCloud = state.apiConfig.preset !== "offline" && state.apiConfig.endpoint && state.apiConfig.key;
+        if (useCloud) {
+          const sendBtn = $("btnChatSend");
+          sendBtn.disabled = true;
+          sendBtn.textContent = "思考中...";
+          const cloudReply = await queryCloudLLM(trimmed);
+          sendBtn.disabled = false;
+          sendBtn.textContent = "发送";
+          if (cloudReply) {
+            appendChatMessage("assistant", cloudReply, "云端大模型");
+            return;
+          }
+          const fallback = generateOfflineReply(trimmed);
+          appendChatMessage("assistant", fallback + "\n\n（注：云端接口连接超时或受浏览器跨域限制，本次回答已自动切换至本地情境引擎。）", "本地兜底");
+        } else {
+          const reply = generateOfflineReply(trimmed);
+          appendChatMessage("assistant", reply, "本地情境引擎");
+        }
+      }
+
+      function updateAiModeBadge() {
+        const badge = $("aiModeBadge");
+        const isCloud = state.apiConfig.preset !== "offline" && state.apiConfig.endpoint && state.apiConfig.key;
+        badge.textContent = isCloud ? `云端大模型 (${state.apiConfig.model || "已配置"})` : "本地情境引擎";
+        badge.className = isCloud ? "mode-pill cloud" : "mode-pill";
+      }
+
+      /* =========================================================
+         11. Three-Dimensional Assessment & Dynamic Quiz
+         ========================================================= */
+      function buildDynamicQuiz() {
+        // Pick random metal and wavelength for Q2 & Q3 so every refresh generates fresh quantitative values
+        const q2Metals = [
+          { m: METALS[3], lam: 400, emits: false }, // Zn W0=4.31, 400nm->3.10eV (no)
+          { m: METALS[4], lam: 350, emits: false }, // Cu W0=4.70, 350nm->3.54eV (no)
+          { m: METALS[0], lam: 435, emits: true },  // K W0=2.25, 435nm->2.85eV (yes)
+          { m: METALS[2], lam: 365, emits: true }   // Ca W0=2.87, 365nm->3.40eV (yes)
+        ];
+        const pick2 = q2Metals[Math.floor(Math.random() * q2Metals.length)];
+        const e2 = PHYS.hc_eV_nm / pick2.lam;
+        const lam0_2 = PHYS.hc_eV_nm / pick2.m.W0;
+
+        const q3Cases = [
+          { m: METALS[0], lam: 365.0 }, // K 2.25, 365 -> 3.40 -> Ua=1.15V
+          { m: METALS[1], lam: 404.7 }, // Na 2.28, 404.7 -> 3.06 -> Ua=0.78V
+          { m: METALS[2], lam: 300.0 }, // Ca 2.87, 300 -> 4.13 -> Ua=1.26V
+          { m: METALS[3], lam: 220.0 }  // Zn 4.31, 220 -> 5.64 -> Ua=1.33V
+        ];
+        const pick3 = q3Cases[Math.floor(Math.random() * q3Cases.length)];
+        const e3 = PHYS.hc_eV_nm / pick3.lam;
+        const ua3 = e3 - pick3.m.W0;
+        const ua3Str = ua3.toFixed(2);
+        const distractors = [
+          (ua3 + 0.45).toFixed(2),
+          Math.max(0.12, ua3 - 0.36).toFixed(2),
+          (e3).toFixed(2)
+        ];
+        const opts3Raw = [
+          { text: `${ua3Str} V`, correct: true },
+          { text: `${distractors[0]} V`, correct: false },
+          { text: `${distractors[1]} V`, correct: false },
+          { text: `${distractors[2]} V`, correct: false }
+        ].sort(() => Math.random() - 0.5);
+        const ans3Idx = opts3Raw.findIndex(o => o.correct);
+
+        state.quiz = [
+          {
+            id: "q1",
+            question: "1. 保持入射单色光频率不变（且高于截止频率），将入射光强增大到原来的 2 倍，下列说法正确的是：",
+            options: [
+              "饱和光电流增大为原来的 2 倍，遏止电压保持不变",
+              "饱和光电流与遏止电压均增大为原来的 2 倍",
+              "饱和光电流保持不变，遏止电压增大为原来的 2 倍",
+              "光电子最大初动能增大，但饱和光电流不变"
+            ],
+            answer: 0,
+            explain: "光强加倍意味着单位时间入射光子数加倍，故饱和光电流加倍；单个光子能量 hν 不变，最大初动能 E_k,max = hν − W₀ 及遏止电压 U_a 均保持不变。"
+          },
+          {
+            id: "q2",
+            question: `2. 用波长为 ${pick2.lam} nm 的单色光照射${pick2.m.name}（W₀ = ${pick2.m.W0.toFixed(2)} eV）阴极，能否发生光电效应？`,
+            options: [
+              `能发生，因为光子能量 ${e2.toFixed(2)} eV 大于逸出功 ${pick2.m.W0.toFixed(2)} eV`,
+              `不能发生，因为光子能量 ${e2.toFixed(2)} eV 小于逸出功 ${pick2.m.W0.toFixed(2)} eV`,
+              "只要把入射光强调到 100% 就能发生",
+              "只要施加足够大的正向加速电压就能打出光电子"
+            ],
+            answer: pick2.emits ? 0 : 1,
+            explain: `由 E = hc/λ ≈ 1239.84 / ${pick2.lam} = ${e2.toFixed(2)} eV，${pick2.m.name}的红限波长 λ₀ = ${lam0_2.toFixed(1)} nm。因 E ${pick2.emits ? ">" : "<"} W₀，故${pick2.emits ? "可以" : "不能"}发生光电效应，且光强和加速电压无法改变红限条件。`
+          },
+          {
+            id: "q3",
+            question: `3. 已知${pick3.m.name}的逸出功 W₀ = ${pick3.m.W0.toFixed(2)} eV，用 λ = ${pick3.lam.toFixed(1)} nm 的单色光照射该阴极，对应的遏止电压 U_a 约为（取 hc/e ≈ 1240 eV·nm）：`,
+            options: opts3Raw.map(o => o.text),
+            answer: ans3Idx,
+            explain: `单光子能量 hν = 1239.84 / ${pick3.lam.toFixed(1)} ≈ ${e3.toFixed(2)} eV，由 eU_a = hν − W₀ 得 U_a = ${e3.toFixed(2)} − ${pick3.m.W0.toFixed(2)} ≈ ${ua3Str} V。`
+          },
+          {
+            id: "q4",
+            question: "4. 在密立根法 U_a-ν 线性关系图中，若把钾靶（W₀ = 2.25 eV）更换为锌靶（W₀ = 4.31 eV），图像直线将如何变化？",
+            options: [
+              "斜率变大，横截距不变",
+              "斜率保持 h/e 不变，直线整体向右平移（截止频率增大）",
+              "斜率变小，纵截距向上移动",
+              "直线过坐标原点且斜率取决于光强"
+            ],
+            answer: 1,
+            explain: "由 U_a = (h/e)ν − W₀/e 可知，斜率 k = h/e 为普适常量，与金属材料无关；逸出功 W₀ 增大使截止频率 ν₀ = W₀/h 增大，直线向右平移。"
+          }
+        ];
+        state.quizSubmitted = false;
+        state.quizAnswers = {};
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const box = $("quizContainer");
+        box.innerHTML = state.quiz.map(item => {
+          const chosen = state.quizAnswers[item.id];
+          const optsHtml = item.options.map((opt, idx) => {
+            let cls = "quiz-opt";
+            let statusTag = "";
+            if (state.quizSubmitted) {
+              if (idx === item.answer) {
+                cls += " correct";
+                statusTag = " [正确]";
+              } else if (chosen === idx && idx !== item.answer) {
+                cls += " wrong";
+                statusTag = " [已选]";
+              }
+            }
+            return `
+              <label class="${cls}">
+                <input type="radio" name="${item.id}" value="${idx}" ${chosen === idx ? "checked" : ""} ${state.quizSubmitted ? "disabled" : ""} />
+                <span>${escapeHtml(opt)}${statusTag}</span>
+              </label>
+            `;
+          }).join("");
+
+          const explainHtml = state.quizSubmitted ? `
+            <div class="quiz-explain">
+              <strong>解析：</strong>${escapeHtml(item.explain)}
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-sm" data-ask-quiz="${item.id}">让 AI 助教讲解本题</button>
+              </div>
+            </div>
+          ` : "";
+
+          return `
+            <div class="quiz-card">
+              <div class="quiz-q">${escapeHtml(item.question)}</div>
+              <div class="quiz-options">${optsHtml}</div>
+              ${explainHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function getBestFitAcrossMetals() {
+        let best = null;
+        for (const m of METALS) {
+          const f = computeLinearFit(m.id);
+          if (f.valid) {
+            if (!best || f.relErrPct < best.relErrPct) best = { ...f, metal: m };
+          }
+        }
+        return best;
+      }
+
+      function computeScores() {
+        const taskDoneCount = Object.values(state.tasks).filter(Boolean).length;
+        const taskScore = taskDoneCount * 10; // max 40
+
+        const bestFit = getBestFitAcrossMetals();
+        let fitScore = 0;
+        if (bestFit) {
+          if (bestFit.relErrPct <= 3) fitScore = 20;
+          else if (bestFit.relErrPct <= 6) fitScore = 16;
+          else if (bestFit.relErrPct <= 10) fitScore = 12;
+          else if (bestFit.relErrPct <= 20) fitScore = 8;
+          else fitScore = 4;
+        }
+
+        let quizCorrect = 0;
+        if (state.quizSubmitted) {
+          for (const q of state.quiz) {
+            if (state.quizAnswers[q.id] === q.answer) quizCorrect++;
+          }
+        }
+        const quizScore = quizCorrect * 10; // max 40
+
+        const total = taskScore + fitScore + quizScore;
+        const dims = [
+          { name: "实验操作探究", pct: Math.round((taskScore / 40) * 100) },
+          { name: "数据拟合精度", pct: Math.round((fitScore / 20) * 100) },
+          { name: "物理概念理解", pct: Math.round((quizScore / 40) * 100) },
+          { name: "误差控制能力", pct: bestFit ? Math.max(20, Math.min(100, Math.round(100 - bestFit.relErrPct * 3.5))) : (state.records.length > 0 ? 35 : 0) }
+        ];
+        return { taskDoneCount, taskScore, fitScore, quizCorrect, quizScore, total, bestFit, dims };
+      }
+
+      function updateAssessmentUI() {
+        const s = computeScores();
+        $("headerTaskCount").textContent = `${s.taskDoneCount}/4`;
+        $("scoreBadge").textContent = String(s.total);
+        $("assessTotalScore").textContent = String(s.total);
+        $("taskDoneFraction").textContent = `${s.taskDoneCount}/4`;
+        $("scorePartTask").textContent = `探究操作: ${s.taskScore} / 40`;
+        $("scorePartFit").textContent = `拟合精度: ${s.fitScore} / 20`;
+        $("scorePartQuiz").textContent = `概念诊断: ${s.quizScore} / 40`;
+
+        let grade = "继续完成探究与测验";
+        if (s.total >= 90) grade = "评定等级：优秀 · 完整掌握光电效应规律与定量拟合";
+        else if (s.total >= 75) grade = "评定等级：良好 · 核心规律清晰，可继续优化测量精度";
+        else if (s.total >= 60) grade = "评定等级：合格 · 建议补齐剩余任务与错题复盘";
+        $("assessGradeLabel").textContent = grade;
+
+        // Task list
+        const taskDefs = [
+          {
+            key: "cutoffVerified",
+            title: "验证红限波长（截止频率）",
+            desc: "保持光强 ≥ 50%，将波长调至当前金属截止波长 λ₀ 以上，确认无光电子逸出。"
+          },
+          {
+            key: "intensityCompared",
+            title: "验证光强与遏止电压关系",
+            desc: "同靶材同波长下，锁定 2 条光强差 ≥ 20% 的 I-U 曲线对比饱和电流与遏止电压。"
+          },
+          {
+            key: "threePointsRecorded",
+            title: "采集多波长遏止电压数据",
+            desc: "对同一靶材测出 ≥ 3 组不同波长的临界零电流点并录入表格。"
+          },
+          {
+            key: "fitCompleted",
+            title: "完成普朗克常量线性拟合",
+            desc: "获得同靶材 U_a-ν 最小二乘回归直线且拟合优度 R² ≥ 0.95。"
+          }
+        ];
+
+        const checkSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        $("taskList").innerHTML = taskDefs.map(t => {
+          const done = state.tasks[t.key];
+          return `
+            <div class="task-item ${done ? "done" : ""}">
+              <span class="task-icon" aria-hidden="true">${checkSvg}</span>
+              <div>
+                <div class="task-title">${t.title}（${done ? "已达成 +10分" : "待完成"}）</div>
+                <div class="task-desc">${t.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Dimension bars
+        $("dimBars").innerHTML = s.dims.map(d => `
+          <div class="dim-row">
+            <div class="dim-head"><span>${d.name}</span><span class="mono">${d.pct}%</span></div>
+            <div class="dim-track"><div class="dim-fill" style="width:${d.pct}%"></div></div>
+          </div>
+        `).join("");
+
+        // Diagnostic report comment
+        const notes = [];
+        if (s.taskDoneCount === 4) {
+          notes.push("探究操作环节已全部通过，完整覆盖了红限验证、光强曲线对比、多波长采样与线性拟合流程。");
+        } else {
+          notes.push(`探究操作已完成 ${s.taskDoneCount}/4 项，建议按任务清单补做未勾选项以建立完整的现象证据链。`);
+        }
+        if (s.bestFit) {
+          notes.push(`最优线性拟合来自${s.bestFit.metal.name}靶（${s.bestFit.count} 组点），测得 h = ${(s.bestFit.hMeas * 1e34).toFixed(3)}×10⁻³⁴ J·s，相对误差 ${s.bestFit.relErrPct.toFixed(2)}%，拟合度 R² = ${s.bestFit.r2.toFixed(4)}。`);
+        } else {
+          notes.push("尚未形成有效线性拟合，建议在钾(K)靶下选用 365.0、404.7、435.8、546.1 nm 四条汞灯谱线逐一测定遏止电压。");
+        }
+        if (state.quizSubmitted) {
+          notes.push(`概念诊断答对 ${s.quizCorrect}/4 题（${s.quizScore} 分）${s.quizCorrect < 4 ? "，可点击错题下方的按钮向 AI 助教追问原理细节。" : "，核心概念辨析准确。"}`);
+        } else {
+          notes.push("概念诊断测验尚未提交，完成上方 4 道题后可更新综合评定。");
+        }
+        $("reportComment").textContent = notes.join(" ");
+        $("reportTimestamp").textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+
+        drawRadarChart(s.dims);
+      }
+
+      function drawRadarChart(dims) {
+        const ctx = radarCtx;
+        const w = radarCanvas.width, h = radarCanvas.height;
+        const cx = w / 2, cy = h / 2, maxR = 82;
+        ctx.clearRect(0, 0, w, h);
+
+        const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+        // Concentric diamonds
+        for (let lv = 1; lv <= 4; lv++) {
+          const r = (maxR * lv) / 4;
+          ctx.beginPath();
+          angles.forEach((a, i) => {
+            const x = cx + Math.cos(a) * r;
+            const y = cy + Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = lv === 4 ? "#cbd5e1" : "#e2e8f0";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        // Axes
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1.4;
+        angles.forEach(a => {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+          ctx.stroke();
+        });
+
+        // Data polygon
+        ctx.beginPath();
+        dims.forEach((d, i) => {
+          const r = maxR * Math.max(0.08, d.pct / 100);
+          const x = cx + Math.cos(angles[i]) * r;
+          const y = cy + Math.sin(angles[i]) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = "rgba(37, 99, 235, 0.22)";
+        ctx.fill();
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Vertices & Labels (positioned safely inside 340x340 bounds)
+        const shortLabels = ["实验探究", "拟合精度", "概念理解", "误差控制"];
+        ctx.font = "700 20px " + FONT_SANS;
+        ctx.textBaseline = "middle";
+        angles.forEach((a, i) => {
+          const r = maxR * Math.max(0.08, dims[i].pct / 100);
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e3a5f";
+          ctx.fill();
+
+          ctx.fillStyle = "#334155";
+          if (i === 0) {
+            ctx.textAlign = "center";
+            ctx.fillText(shortLabels[i], cx, cy - maxR - 24);
+          } else if (i === 1) {
+            ctx.textAlign = "left";
+            ctx.fillText(shortLabels[i], cx + maxR + 10, cy);
+          } else if (i === 2) {
+            ctx.textAlign = "center";
+            ctx.fillText(shortLabels[i], cx, cy + maxR + 24);
+          } else {
+            ctx.textAlign = "right";
+            ctx.fillText(shortLabels[i], cx - maxR - 10, cy);
+          }
+        });
+      }
+
+      function buildPlainReportText() {
+        const s = computeScores();
+        const lines = [
+          "【光电效应虚拟仿真实验 · 评估报告】",
+          `生成时间：${new Date().toLocaleString("zh-CN")}`,
+          `综合评分：${s.total} / 100 分（操作 ${s.taskScore}/40 · 拟合 ${s.fitScore}/20 · 概念 ${s.quizScore}/40）`,
+          "",
+          "一、能力维度：",
+          ...s.dims.map(d => `- ${d.name}：${d.pct}%`),
+          "",
+          "二、普朗克常量拟合结果：",
+          s.bestFit
+            ? `- 靶材：${s.bestFit.metal.name}(${s.bestFit.metal.symbol})，样本点 ${s.bestFit.count} 组\n- 测得普朗克常量 h = ${(s.bestFit.hMeas * 1e34).toFixed(3)}×10⁻³⁴ J·s（相对误差 ${s.bestFit.relErrPct.toFixed(2)}%）\n- 拟合优度 R² = ${s.bestFit.r2.toFixed(4)}，反推逸出功 W₀ = ${s.bestFit.w0Meas.toFixed(2)} eV`
+            : "- 尚未完成有效线性拟合",
+          "",
+          "三、综合诊断：",
+          $("reportComment").textContent
+        ];
+        return lines.join("\n");
+      }
+
+      function exportReportPNG() {
+        const s = computeScores();
+        const canvas = document.createElement("canvas");
+        canvas.width = 960;
+        canvas.height = 620;
+        const ctx = canvas.getContext("2d");
+
+        // Card background
+        ctx.fillStyle = "#f3f6fb";
+        ctx.fillRect(0, 0, 960, 620);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(28, 28, 904, 564, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        // Header strip
+        ctx.fillStyle = "#1e3a5f";
+        ctx.beginPath();
+        ctx.roundRect(28, 28, 904, 96, [18, 18, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 28px 'Microsoft YaHei', sans-serif";
+        ctx.fillText("光电效应虚拟仿真实验 · 评估报告", 58, 74);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "500 15px 'Microsoft YaHei', sans-serif";
+        ctx.fillText(`生成时间：${new Date().toLocaleString("zh-CN")}`, 58, 104);
+
+        // Score badge
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 44px Consolas, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(`${s.total} / 100`, 898, 90);
+        ctx.textAlign = "left";
+
+        // Radar copy
+        ctx.drawImage(radarCanvas, 58, 152, 230, 230);
+
+        // Bars
+        s.dims.forEach((d, idx) => {
+          const y = 176 + idx * 52;
+          ctx.fillStyle = "#1e3a5f";
+          ctx.font = "700 16px 'Microsoft YaHei', sans-serif";
+          ctx.fillText(`${d.name}`, 330, y);
+          ctx.textAlign = "right";
+          ctx.fillText(`${d.pct}%`, 888, y);
+          ctx.textAlign = "left";
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.roundRect(330, y + 10, 558, 12, 6);
+          ctx.fill();
+
+          ctx.fillStyle = "#2563eb";
+          ctx.beginPath();
+          ctx.roundRect(330, y + 10, Math.max(8, 558 * d.pct / 100), 12, 6);
+          ctx.fill();
+        });
+
+        // Summary box
+        ctx.fillStyle = "#f8fafd";
+        ctx.strokeStyle = "#d5dfec";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(58, 412, 830, 148, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e3a5f";
+        ctx.font = "700 16px 'Microsoft YaHei', sans-serif";
+        ctx.fillText("实验拟合与诊断摘要", 78, 444);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "500 15px 'Microsoft YaHei', sans-serif";
+        wrapCanvasText(ctx, $("reportComment").textContent, 78, 474, 790, 25);
+
+        const link = document.createElement("a");
+        link.download = `光电效应实验报告_${s.total}分.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("已导出评估报告 PNG 图片");
+      }
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        let line = "";
+        let yy = y;
+        for (const ch of text) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            ctx.fillText(line, x, yy);
+            line = ch;
+            yy += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, x, yy);
+      }
+
+      /* =========================================================
+         12. Helpers & Event Wiring
+         ========================================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const host = $("toastHost");
+        host.innerHTML = "";
+        if (toastTimer) clearTimeout(toastTimer);
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        host.appendChild(el);
+        toastTimer = setTimeout(() => {
+          el.remove();
+          toastTimer = null;
+        }, 2200);
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".desk-tab").forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".tab-pane").forEach(p => {
+          p.classList.toggle("active", p.id === `pane-${tabName}`);
+        });
+        if (tabName === "data") {
+          renderDataPanel();
+        } else if (tabName === "assess") {
+          updateAssessmentUI();
+        }
+      }
+
+      function switchMobileView(view) {
+        document.body.dataset.mobileView = view;
+        document.querySelectorAll(".m-nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mview === view);
+        });
+        if (view !== "curves") {
+          switchTab(view);
+        } else {
+          // Force canvas redraw after unhiding plots card
+          requestAnimationFrame(() => drawPlot(computePhysics()));
+        }
+      }
+
+      function setVoltage(v) {
+        state.voltage = Math.max(-4.0, Math.min(6.0, Math.round(v * 100) / 100));
+        $("sliderVoltage").value = state.voltage.toFixed(2);
+        syncAll();
+      }
+
+      function setLambda(nm) {
+        state.lambda = Math.max(200, Math.min(750, Math.round(nm * 10) / 10));
+        $("sliderLambda").value = state.lambda.toFixed(1);
+        syncAll();
+      }
+
+      function setIntensity(val) {
+        state.intensity = Math.max(0, Math.min(100, Math.round(val)));
+        $("sliderIntensity").value = String(state.intensity);
+        syncAll();
+      }
+
+      function lockCurrentCurve() {
+        const phys = computePhysics();
+        if (state.lockedCurves.length >= 5) {
+          state.lockedCurves.shift();
+        }
+        const color = CURVE_COLORS[state.lockedCurves.length % CURVE_COLORS.length];
+        state.lockedCurves.push({
+          metalId: state.metalId,
+          lambda: state.lambda,
+          intensity: state.intensity,
+          color,
+          label: `${phys.metal.symbol} ${state.lambda.toFixed(0)}nm ${state.intensity}%`
+        });
+        state.activePlot = "iu";
+        updatePlotTabsUI();
+        syncAll();
+        showToast(`已锁定对比曲线：${phys.metal.name}靶 ${state.lambda.toFixed(1)} nm (${state.intensity}%)`);
+      }
+
+      function recordStoppingVoltage() {
+        const phys = computePhysics();
+        const dispI = getDisplayCurrent(phys);
+        if (!phys.aboveThreshold) {
+          showToast(`当前波长高于${phys.metal.name}红限（${phys.lambda0.toFixed(1)} nm），无光电效应，无法测遏止电压`);
+          return;
+        }
+        if (state.intensity <= 0) {
+          showToast("请先开启光源（光强 > 0%）后再测遏止电压");
+          return;
+        }
+        if (state.voltage >= 0 || dispI > 0.35) {
+          showToast(`当前光电流为 ${dispI.toFixed(2)} μA，请先向负方向微调电压至电流接近 0.00 μA`);
+          return;
+        }
+
+        const uaMeas = Math.abs(state.voltage);
+        // Replace existing entry if same metal & nearly identical wavelength
+        const existingIdx = state.records.findIndex(
+          r => r.metalId === state.metalId && Math.abs(r.lambda - state.lambda) < 1.5
+        );
+        const rec = {
+          id: Date.now() + Math.random(),
+          metalId: state.metalId,
+          lambda: state.lambda,
+          nu: phys.nu,
+          uaMeas,
+          uaTheo: phys.ua
+        };
+        if (existingIdx >= 0) {
+          state.records[existingIdx] = rec;
+          showToast(`已更新 ${phys.metal.name}靶 ${state.lambda.toFixed(1)} nm 的遏止电压：${uaMeas.toFixed(2)} V`);
+        } else {
+          state.records.push(rec);
+          showToast(`已记录 ${phys.metal.name}靶 ${state.lambda.toFixed(1)} nm 的遏止电压：${uaMeas.toFixed(2)} V`);
+        }
+
+        renderDataPanel();
+        checkAutoTasks(phys);
+        updateAssessmentUI();
+        renderQuickPrompts();
+
+        // Switch plot to Millikan view once >= 2 points exist so user immediately sees their points
+        const metalCount = state.records.filter(r => r.metalId === state.metalId).length;
+        if (metalCount >= 2) {
+          state.activePlot = "uanu";
+          updatePlotTabsUI();
+        }
+        drawPlot(phys);
+      }
+
+      function updatePlotTabsUI() {
+        document.querySelectorAll(".plot-tab").forEach(btn => {
+          const active = btn.dataset.plot === state.activePlot;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        $("plotActionsIU").style.display = state.activePlot === "iu" ? "flex" : "none";
+        $("plotActionsFit").style.display = state.activePlot === "uanu" ? "flex" : "none";
+      }
+
+      function syncAll() {
+        const phys = computePhysics();
+        updateHUDAndControls(phys);
+        drawPlot(phys);
+        renderQuickPrompts();
+      }
+
+      function bindEvents() {
+        // Metal selection
+        $("metalGrid").addEventListener("click", e => {
+          const btn = e.target.closest("[data-metal]");
+          if (!btn) return;
+          state.metalId = btn.dataset.metal;
+          renderMetals();
+          renderDataPanel();
+          syncAll();
+        });
+
+        // Mercury line presets
+        $("mercuryPresets").addEventListener("click", e => {
+          const btn = e.target.closest("[data-lambda]");
+          if (!btn) return;
+          setLambda(parseFloat(btn.dataset.lambda));
+        });
+
+        // Intensity presets
+        document.querySelectorAll("[data-intensity]").forEach(btn => {
+          btn.addEventListener("click", () => setIntensity(parseInt(btn.dataset.intensity, 10)));
+        });
+
+        // Sliders
+        $("sliderLambda").addEventListener("input", e => setLambda(parseFloat(e.target.value)));
+        $("sliderIntensity").addEventListener("input", e => setIntensity(parseInt(e.target.value, 10)));
+        $("sliderVoltage").addEventListener("input", e => setVoltage(parseFloat(e.target.value)));
+
+        // Voltage fine steps
+        document.querySelectorAll("[data-vstep]").forEach(btn => {
+          btn.addEventListener("click", () => setVoltage(state.voltage + parseFloat(btn.dataset.vstep)));
+        });
+        document.querySelectorAll("[data-vset]").forEach(btn => {
+          btn.addEventListener("click", () => setVoltage(parseFloat(btn.dataset.vset)));
+        });
+
+        // Chamber toggles
+        $("toggleField").addEventListener("click", e => {
+          state.showField = !state.showField;
+          e.currentTarget.setAttribute("aria-pressed", String(state.showField));
+        });
+        $("toggleNoise").addEventListener("click", e => {
+          state.useNoise = !state.useNoise;
+          e.currentTarget.setAttribute("aria-pressed", String(state.useNoise));
+          syncAll();
+        });
+        $("togglePause").addEventListener("click", e => {
+          state.paused = !state.paused;
+          e.currentTarget.setAttribute("aria-pressed", String(state.paused));
+          e.currentTarget.textContent = state.paused ? "继续动画" : "暂停动画";
+        });
+
+        // Plot switches & actions
+        document.querySelectorAll(".plot-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activePlot = btn.dataset.plot;
+            updatePlotTabsUI();
+            drawPlot(computePhysics());
+          });
+        });
+        $("btnLockCurve").addEventListener("click", lockCurrentCurve);
+        $("btnLockCurveDesk").addEventListener("click", lockCurrentCurve);
+        $("btnClearCurves").addEventListener("click", () => {
+          state.lockedCurves = [];
+          drawPlot(computePhysics());
+          showToast("已清除所有对比曲线");
+        });
+        $("toggleTheoLine").addEventListener("click", e => {
+          state.showTheoLine = !state.showTheoLine;
+          e.currentTarget.setAttribute("aria-pressed", String(state.showTheoLine));
+          drawPlot(computePhysics());
+        });
+
+        // Record & clear data
+        $("btnRecordUa").addEventListener("click", recordStoppingVoltage);
+        $("btnClearData").addEventListener("click", () => {
+          state.records = [];
+          renderDataPanel();
+          updateAssessmentUI();
+          drawPlot(computePhysics());
+          showToast("已清空遏止电压记录");
+        });
+        $("dataTableBody").addEventListener("click", e => {
+          const btn = e.target.closest("[data-del-record]");
+          if (!btn) return;
+          const id = parseFloat(btn.dataset.delRecord);
+          state.records = state.records.filter(r => r.id !== id);
+          renderDataPanel();
+          updateAssessmentUI();
+          drawPlot(computePhysics());
+        });
+
+        // Desktop tabs
+        document.querySelectorAll(".desk-tab").forEach(btn => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        // Mobile bottom nav
+        document.querySelectorAll(".m-nav-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchMobileView(btn.dataset.mview));
+        });
+
+        // Reset lab
+        $("btnResetLab").addEventListener("click", () => {
+          state.metalId = "K";
+          state.lambda = 404.7;
+          state.intensity = 70;
+          state.voltage = 1.00;
+          state.lockedCurves = [];
+          photons.length = 0;
+          electrons.length = 0;
+          $("sliderLambda").value = "404.7";
+          $("sliderIntensity").value = "70";
+          $("sliderVoltage").value = "1.00";
+          renderMetals();
+          renderDataPanel();
+          syncAll();
+          showToast("已重置实验台参数（已保留记录与评估进度）");
+        });
+
+        // AI chat form & quick prompts
+        $("chatForm").addEventListener("submit", e => {
+          e.preventDefault();
+          handleSendChat($("chatInput").value);
+        });
+        $("quickPrompts").addEventListener("click", e => {
+          const btn = e.target.closest("[data-quick-q]");
+          if (!btn) return;
+          handleSendChat(btn.dataset.quickQ);
+        });
+
+        // Quiz interactions
+        $("quizContainer").addEventListener("change", e => {
+          if (e.target.matches('input[type="radio"]')) {
+            state.quizAnswers[e.target.name] = parseInt(e.target.value, 10);
+          }
+        });
+        $("quizContainer").addEventListener("click", e => {
+          const btn = e.target.closest("[data-ask-quiz]");
+          if (!btn) return;
+          const q = state.quiz.find(item => item.id === btn.dataset.askQuiz);
+          if (!q) return;
+          if (window.innerWidth < 1024) switchMobileView("ai");
+          else switchTab("ai");
+          const prompt = `请帮我讲解这道测验题：${q.question}`;
+          appendChatMessage("user", prompt);
+          appendChatMessage(
+            "assistant",
+            `题目解析：\n正确答案是「${q.options[q.answer]}」。\n\n${q.explain}\n\n建议你现在去实验控台用对应参数亲自调一次，加深直观印象。`,
+            "错题辅导"
+          );
+        });
+
+        $("btnSubmitQuiz").addEventListener("click", () => {
+          if (Object.keys(state.quizAnswers).length < state.quiz.length) {
+            showToast("请先答完 4 道概念诊断题再提交");
+            return;
+          }
+          state.quizSubmitted = true;
+          renderQuiz();
+          updateAssessmentUI();
+          const s = computeScores();
+          showToast(`概念诊断已评分：${s.quizScore} / 40 分`);
+        });
+
+        $("btnRefreshQuiz").addEventListener("click", () => {
+          buildDynamicQuiz();
+          updateAssessmentUI();
+          showToast("已生成一组新参数诊断题");
+        });
+
+        // Report copy & PNG export
+        $("btnCopyReport").addEventListener("click", async () => {
+          const txt = buildPlainReportText();
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast("已复制文本实验报告到剪贴板");
+          } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+            showToast("已复制文本实验报告");
+          }
+        });
+        $("btnExportReport").addEventListener("click", exportReportPNG);
+
+        // API Modal
+        const openModal = () => {
+          $("apiPreset").value = state.apiConfig.preset || "offline";
+          $("apiEndpoint").value = state.apiConfig.endpoint || "";
+          $("apiModel").value = state.apiConfig.model || "";
+          $("apiKey").value = state.apiConfig.key || "";
+          $("apiModal").classList.add("open");
+        };
+        const closeModal = () => $("apiModal").classList.remove("open");
+
+        $("btnApiModal").addEventListener("click", openModal);
+        $("aiModeBadge").addEventListener("click", openModal);
+        $("btnCloseApiModal").addEventListener("click", closeModal);
+        $("apiModal").addEventListener("click", e => {
+          if (e.target === $("apiModal")) closeModal();
+        });
+
+        $("apiPreset").addEventListener("change", e => {
+          const v = e.target.value;
+          const map = {
+            offline: { endpoint: "", model: "" },
+            deepseek: { endpoint: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat" },
+            zhipu: { endpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4-flash" },
+            siliconflow: { endpoint: "https://api.siliconflow.cn/v1/chat/completions", model: "Qwen/Qwen2.5-7B-Instruct" }
+          };
+          if (map[v]) {
+            $("apiEndpoint").value = map[v].endpoint;
+            $("apiModel").value = map[v].model;
+          }
+        });
+
+        $("btnSaveApi").addEventListener("click", () => {
+          const preset = $("apiPreset").value;
+          const endpoint = $("apiEndpoint").value.trim();
+          const model = $("apiModel").value.trim();
+          const key = $("apiKey").value.trim();
+          if (preset !== "offline" && (!endpoint || !key)) {
+            showToast("启用云端大模型时请填写接口地址与 API Key");
+            return;
+          }
+          saveApiConfig({ preset, endpoint, model, key });
+          closeModal();
+          showToast(preset === "offline" ? "已切换为本地情境引擎" : "已保存云端大模型配置");
+        });
+
+        $("btnClearApi").addEventListener("click", () => {
+          saveApiConfig({ preset: "offline", endpoint: "", model: "", key: "" });
+          closeModal();
+          showToast("已恢复默认本地情境引擎");
+        });
+
+        window.addEventListener("resize", () => {
+          drawPlot(computePhysics());
+        });
+      }
+
+      /* =========================================================
+         13. Animation Loop & Boot
+         ========================================================= */
+      function loop(now) {
+        const dt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+        const phys = computePhysics();
+        stepSimulation(dt, phys);
+        drawSimulation(phys);
+        if (state.useNoise) {
+          const dispI = getDisplayCurrent(phys);
+          $("hudCurrent").textContent = `${dispI.toFixed(2)} μA`;
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function init() {
+        renderMetals();
+        renderMercuryPresets();
+        buildDynamicQuiz();
+        updateAiModeBadge();
+        updatePlotTabsUI();
+        renderDataPanel();
+        updateAssessmentUI();
+        bindEvents();
+        syncAll();
+
+        appendChatMessage(
+          "assistant",
+          "欢迎来到光电效应虚拟仿真实验台！我会实时读取你当前的靶材、波长、光强、电压与拟合数据。\n\n建议探索路径：先观察 404.7 nm 蓝紫光照射钾靶时的光电子运动，再把波长拉到 577 nm 体验红限效应，最后采 3–4 组汞灯谱线的遏止电压拟合普朗克常量。",
+          "本地情境引擎"
+        );
+
+        requestAnimationFrame(loop);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
